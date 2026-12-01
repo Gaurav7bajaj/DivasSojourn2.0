@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BlogContent from "../../components/blogs/BlogContent";
 import { getBlogBySlug, getPublishedBlogs } from "../../lib/data/blogs";
 import { toPublicBlogCard } from "../../lib/data/mappers";
 
@@ -107,9 +108,10 @@ export default async function BlogDetailPage({ params }) {
         <section className="px-4 py-14">
           <div className="mx-auto max-w-4xl rounded-3xl border border-[#D4AF37]/25 bg-[#0F0F0F] p-6 shadow-2xl md:p-10">
             <p className="text-lg leading-9 text-white/85">{blog.excerpt}</p>
-            <div className="mt-6 space-y-4 text-base leading-8 text-white/75 whitespace-pre-line">
-              {blog.content}
-            </div>
+            <BlogContent
+              content={blog.content}
+              className="mt-6 text-base leading-8 text-white/75"
+            />
             <Link
               href="/blogs"
               className="mt-8 inline-flex rounded-full bg-[#D4AF37] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#0F0F0F] transition hover:bg-[#E8C547]"

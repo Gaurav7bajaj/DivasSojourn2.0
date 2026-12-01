@@ -4,7 +4,9 @@ import Link from "next/link";
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Blog } from "@/app/lib/data/types";
+import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { slugify } from "@/app/lib/slugify";
+import BlogRichTextEditor from "./BlogRichTextEditor";
 
 const MAX_COVER_BYTES = 4 * 1024 * 1024;
 
@@ -97,6 +99,12 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
     event.preventDefault();
     setError("");
     setStatus("");
+
+    if (isEmptyBlogHtml(content)) {
+      setError("Content is required.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -248,16 +256,14 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
         />
       </label>
 
-      <label className="block text-sm font-bold">
-        Content*
-        <textarea
-          required
-          rows={10}
+      <div>
+        <p className="text-sm font-bold">Content*</p>
+        <BlogRichTextEditor
           value={content}
-          onChange={(event) => setContent(event.target.value)}
-          className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+          onChange={setContent}
+          disabled={loading}
         />
-      </label>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-bold">

@@ -47,3 +47,87 @@ a {
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+/* TipTap admin editor */
+.blog-editor-content p {
+  margin: 0 0 0.75rem;
+}
+
+.blog-editor-content h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.blog-editor-content h3 {
+  margin: 0.85rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.blog-editor-content ul,
+.blog-editor-content ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.blog-editor-content blockquote {
+  margin: 0.75rem 0;
+  border-left: 3px solid #0f9b9b;
+  padding-left: 0.75rem;
+  color: #555555;
+}
+
+.blog-editor-content a,
+.blog-editor-content .blog-inline-link {
+  color: #0f9b9b;
+  text-decoration: underline;
+}
+
+/* Public blog body */
+.blog-prose p {
+  margin: 0 0 1rem;
+}
+
+.blog-prose h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.blog-prose h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+.blog-prose li + li {
+  margin-top: 0.35rem;
+}
+
+.blog-prose blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid #d4af37;
+  padding-left: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.blog-prose a,
+.blog-prose .blog-inline-link {
+  color: #d4af37;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-prose a:hover,
+.blog-prose .blog-inline-link:hover {
+  color: #e8c547;
+}

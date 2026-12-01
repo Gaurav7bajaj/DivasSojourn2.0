@@ -319,12 +319,38 @@ export default function TripForm({ mode, initial }: TripFormProps) {
             />
           </label>
         </div>
-        <div className="flex flex-wrap gap-6 text-sm font-bold">
-          <label className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
-            Published
-          </label>
-          <label className="inline-flex items-center gap-2">
+        <div className="space-y-3">
+          <p className="text-sm font-bold">Visibility</p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setPublished(true)}
+              className={`rounded-full px-4 py-2 text-sm font-black transition ${
+                published
+                  ? "bg-teal-600 text-white"
+                  : "border border-black/15 bg-white text-black/70 hover:border-teal-500"
+              }`}
+            >
+              Live
+            </button>
+            <button
+              type="button"
+              onClick={() => setPublished(false)}
+              className={`rounded-full px-4 py-2 text-sm font-black transition ${
+                !published
+                  ? "bg-amber-500 text-white"
+                  : "border border-black/15 bg-white text-black/70 hover:border-amber-500"
+              }`}
+            >
+              Draft
+            </button>
+          </div>
+          <p className="text-xs font-normal text-black/50">
+            Draft trips are hidden from the live site (listings, calendar, detail URLs). You can edit
+            Draft or past trips anytime and switch them back to Live. For a past trip to show on
+            India / International / Upcoming pages, also set future start &amp; end dates.
+          </p>
+          <label className="inline-flex items-center gap-2 text-sm font-bold">
             <input type="checkbox" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />
             Sold out
           </label>

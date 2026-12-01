@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/app/lib/admin/session";
+import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { createBlog, getBlogs } from "@/app/lib/data/blogs";
 import { saveUploadedImage, uploadErrorFromCaught } from "@/app/lib/uploads";
 
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
       : String(formData.get("coverImageUrl") || "").trim();
     const coverFile = formData.get("coverImage");
 
-    if (!title || !excerpt || !content || !author) {
+    if (!title || !excerpt || isEmptyBlogHtml(content) || !author) {
       return NextResponse.json(
         { error: "Title, excerpt, content, and author are required." },
         { status: 400 },

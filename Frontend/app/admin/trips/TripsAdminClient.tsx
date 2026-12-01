@@ -149,6 +149,40 @@ export default function TripsAdminClient() {
     }
   };
 
+  const handleTogglePublish = async (trip: Trip) => {
+    const nextPublished = !trip.published;
+    const label = nextPublished ? "Live" : "Draft";
+    const confirmed = window.confirm(
+      nextPublished
+        ? trip.status === "past"
+          ? `Make "${trip.title}" Live?\n\nIt is a past trip — update its dates to a future window so it appears on public listings.`
+          : `Make "${trip.title}" Live on the website?`
+        : `Move "${trip.title}" to Draft?\n\nIt will be hidden from the live site until you publish it again.`,
+    );
+    if (!confirmed) return;
+
+    setMessage("");
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/trips/${trip.id}/publish`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ published: nextPublished }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || `Unable to set trip to ${label}.`);
+        return;
+      }
+      setMessage(data.message || `Trip set to ${label}.`);
+      setTrips((prev) =>
+        prev.map((row) => (row.id === trip.id ? { ...row, published: nextPublished } : row)),
+      );
+    } catch {
+      setError(`Unable to set trip to ${label}.`);
+    }
+  };
+
   const emptyMessage = loading
     ? "Loading trips..."
     : trips.length === 0
@@ -163,7 +197,9 @@ export default function TripsAdminClient() {
         <div>
           <h1 className="text-3xl font-black">Trips</h1>
           <p className="mt-1 text-sm text-[#555555]">
-            India and International trips shown on listings, detail pages, and calendar.
+            India and International trips. Use Live / Draft to show or hide a trip on the website
+            without deleting it. Past trips can be edited and set Live again (update dates to appear
+            on listings).
           </p>
         </div>
         <Link
@@ -221,6 +257,7 @@ export default function TripsAdminClient() {
             trips={currentMonthUpcoming}
             emptyLabel="No upcoming trips this month."
             onDelete={handleDelete}
+            onTogglePublish={handleTogglePublish}
           />
           <TripSection
             title="Other upcoming trips"
@@ -228,6 +265,7 @@ export default function TripsAdminClient() {
             trips={otherUpcoming}
             emptyLabel="No other upcoming trips."
             onDelete={handleDelete}
+            onTogglePublish={handleTogglePublish}
           />
           <TripSection
             title="Past trips"
@@ -235,6 +273,7 @@ export default function TripsAdminClient() {
             trips={pastTrips}
             emptyLabel="No past trips."
             onDelete={handleDelete}
+            onTogglePublish={handleTogglePublish}
           />
         </div>
       )}
@@ -248,12 +287,14 @@ function TripSection({
   trips,
   emptyLabel,
   onDelete,
+  onTogglePublish,
 }: {
   title: string;
   description: string;
   trips: Trip[];
   emptyLabel: string;
   onDelete: (trip: Trip) => void;
+  onTogglePublish: (trip: Trip) => void;
 }) {
   return (
     <section>
@@ -327,13 +368,22 @@ function TripSection({
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                          trip.published ? "bg-teal-50 text-teal-700" : "bg-amber-50 text-amber-700"
+                      <button
+                        type="button"
+                        onClick={() => onTogglePublish(trip)}
+                        title={
+                          trip.published
+                            ? "Click to move to Draft (hide from live site)"
+                            : "Click to make Live on the website"
+                        }
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold transition hover:opacity-90 ${
+                          trip.published
+                            ? "bg-teal-50 text-teal-700 ring-1 ring-teal-200"
+                            : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"
                         }`}
                       >
                         {trip.published ? "Live" : "Draft"}
-                      </span>
+                      </button>
                     </td>
                     <td className="px-4 py-3">
                       <span

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/app/lib/admin/session";
+import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { deleteBlog, getBlogById, updateBlog } from "@/app/lib/data/blogs";
 import {
   deleteUploadedFileIfLocal,
@@ -38,7 +39,7 @@ export async function PUT(request: Request, context: RouteContext) {
     const removeCover = String(formData.get("removeCoverImage") || "") === "true";
     const coverFile = formData.get("coverImage");
 
-    if (!title || !excerpt || !content || !author) {
+    if (!title || !excerpt || isEmptyBlogHtml(content) || !author) {
       return NextResponse.json(
         { error: "Title, excerpt, content, and author are required." },
         { status: 400 },
