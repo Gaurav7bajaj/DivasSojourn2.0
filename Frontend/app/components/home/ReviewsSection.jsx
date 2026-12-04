@@ -76,7 +76,7 @@ export default function ReviewsSection({
       <h2 id="reviews-heading" className="sr-only">
         Customer reviews
       </h2>
-      <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-3">
         {reviews.map((review) => {
           const href =
             review.platform === "Google" && mapsUri ? mapsUri : review.href;

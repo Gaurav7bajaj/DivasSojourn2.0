@@ -130,6 +130,8 @@ function MarqueeRow({ reviews, reverse = false }) {
 
   useEffect(() => () => clearResumeTimer(), []);
 
+  const first = list[0];
+
   return (
     <div
       className={`google-reviews-row ${reverse ? "is-reverse" : ""} ${paused ? "is-paused" : ""}`}
@@ -137,6 +139,12 @@ function MarqueeRow({ reviews, reverse = false }) {
       onTouchEnd={scheduleResume}
       onTouchCancel={scheduleResume}
     >
+      {/* In-flow sizer so the absolute track cannot widen the page on Android */}
+      {first ? (
+        <div className="google-reviews-sizer" aria-hidden="true">
+          <ReviewCard review={first} inert />
+        </div>
+      ) : null}
       <div className="google-reviews-track">
         <div className="google-reviews-set flex gap-4 pr-4">
           {list.map((review, index) => (
@@ -215,17 +223,41 @@ export default function GoogleReviews({
           font-family: var(--font-dm-sans), system-ui, "Noto Sans Devanagari", sans-serif;
         }
         .google-reviews-wall {
+          width: 100%;
+          max-width: 100%;
+          overflow: hidden;
           mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
         }
+        /*
+          Absolute track + inline-size containment keeps the ~6000px marquee
+          from expanding Android's layout viewport (which makes the whole site
+          look like a shrunk desktop page).
+        */
         .google-reviews-row {
+          position: relative;
+          width: 100%;
+          max-width: 100%;
           overflow: hidden;
+          contain: inline-size paint;
+        }
+        .google-reviews-sizer {
+          display: flex;
+          width: 100%;
+          padding-inline: 1.25rem;
+          visibility: hidden;
+          pointer-events: none;
         }
         .google-reviews-track {
+          position: absolute;
+          left: 0;
+          top: 0;
           display: flex;
           width: max-content;
+          max-width: none;
           padding-inline: 1.25rem;
           animation: google-reviews-marquee 60s linear infinite;
+          will-change: transform;
         }
         .google-reviews-row.is-reverse .google-reviews-track {
           animation-name: google-reviews-marquee-reverse;
@@ -248,26 +280,26 @@ export default function GoogleReviews({
           from { transform: translateX(-50%); }
           to { transform: translateX(0); }
         }
-        /*
-          Mobile: keep CSS marquee (no overflow-x scroller).
-          Nested overflow-x:auto rows trap vertical page scroll on iOS/Android
-          even with touch-action: pan-x pan-y.
-        */
         @media (prefers-reduced-motion: reduce) {
+          .google-reviews-sizer {
+            display: none;
+          }
           .google-reviews-track {
+            position: static;
             animation: none !important;
             flex-wrap: wrap;
             width: 100%;
             max-width: 100%;
             justify-content: center;
             row-gap: 1rem;
-            padding-inline: 1.25rem;
+            will-change: auto;
           }
           .google-reviews-set:last-child {
             display: none;
           }
           .google-reviews-row {
             overflow: visible;
+            contain: none;
           }
         }
       `}</style>

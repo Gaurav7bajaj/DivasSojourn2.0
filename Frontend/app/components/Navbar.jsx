@@ -201,7 +201,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
       </nav>
 
       <nav
-        className="hidden overflow-visible border-t border-[#D4AF37]/20 bg-[#000000] px-4 py-3 md:block"
+        className="hidden overflow-visible border-t border-[#D4AF37]/20 bg-[#000000] px-4 py-3 xl:block"
         aria-label="Trip categories"
         style={{ backgroundColor: "#000000" }}
       >
