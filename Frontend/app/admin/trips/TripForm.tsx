@@ -346,9 +346,10 @@ export default function TripForm({ mode, initial }: TripFormProps) {
             </button>
           </div>
           <p className="text-xs font-normal text-black/50">
-            Draft trips are hidden from the live site (listings, calendar, detail URLs). You can edit
-            Draft or past trips anytime and switch them back to Live. For a past trip to show on
-            India / International / Upcoming pages, also set future start &amp; end dates.
+            Draft hides the trip everywhere (including its URL). Keep completed trips{" "}
+            <span className="font-semibold text-black/70">Live</span> so Google SEO and old links
+            still open the page — they drop off the menu / listings / calendar automatically after
+            departure, while the detail URL stays available for leads.
           </p>
           <label className="inline-flex items-center gap-2 text-sm font-bold">
             <input type="checkbox" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />

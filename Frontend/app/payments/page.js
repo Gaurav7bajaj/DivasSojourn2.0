@@ -5,6 +5,7 @@ import PaymentNotesSection from "../components/payments/PaymentNotesSection";
 import PaymentsHelpStrip from "../components/payments/PaymentsHelpStrip";
 import PaymentsPageClient from "./PaymentsPageClient";
 import { prisma } from "../lib/data/prisma";
+import { todayIsoDate } from "../lib/data/tripMappers";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,12 @@ export default async function PaymentsPage() {
   let trips = [];
   try {
     const rows = await prisma.trip.findMany({
-      where: { published: true, soldOut: false },
+      where: {
+        published: true,
+        soldOut: false,
+        // Completed / departed trips stay on their SEO URLs but are not bookable here.
+        startDate: { gte: todayIsoDate() },
+      },
       orderBy: { startDate: "asc" },
       select: {
         slug: true,

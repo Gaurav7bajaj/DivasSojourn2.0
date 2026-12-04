@@ -155,9 +155,9 @@ export default function TripsAdminClient() {
     const confirmed = window.confirm(
       nextPublished
         ? trip.status === "past"
-          ? `Make "${trip.title}" Live?\n\nIt is a past trip — update its dates to a future window so it appears on public listings.`
+          ? `Make "${trip.title}" Live?\n\nIt will stay off the menu/listings (already departed) but its public URL stays open for SEO and leads.`
           : `Make "${trip.title}" Live on the website?`
-        : `Move "${trip.title}" to Draft?\n\nIt will be hidden from the live site until you publish it again.`,
+        : `Move "${trip.title}" to Draft?\n\nIt will be hidden everywhere — including its public URL — until you publish it again.`,
     );
     if (!confirmed) return;
 
@@ -197,9 +197,8 @@ export default function TripsAdminClient() {
         <div>
           <h1 className="text-3xl font-black">Trips</h1>
           <p className="mt-1 text-sm text-[#555555]">
-            India and International trips. Use Live / Draft to show or hide a trip on the website
-            without deleting it. Past trips can be edited and set Live again (update dates to appear
-            on listings).
+            Use Live / Draft to control visibility. Keep past trips Live so their URLs stay online
+            for SEO — they are auto-hidden from the menu and listings after departure.
           </p>
         </div>
         <Link

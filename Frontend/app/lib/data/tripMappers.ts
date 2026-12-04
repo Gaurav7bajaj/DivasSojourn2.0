@@ -40,6 +40,19 @@ export function isWithinPublicListingWindow(startDate: string, now = new Date())
   return startDate >= today && startDate <= rollingYearEndIsoDate(now);
 }
 
+/**
+ * Trip has finished (after end date). Keep the detail URL Live for SEO/leads,
+ * but it is excluded from nav / listings / calendar via the listing window.
+ */
+export function isTripCompleted(endDate: string, now = new Date()): boolean {
+  return endDate < now.toISOString().slice(0, 10);
+}
+
+/** New bookings only while the departure has not started yet. */
+export function isTripBookable(startDate: string, now = new Date()): boolean {
+  return startDate >= now.toISOString().slice(0, 10);
+}
+
 export function computeTripStatus(startDate: string): "upcoming" | "past" {
   return startDate >= todayIsoDate() ? "upcoming" : "past";
 }

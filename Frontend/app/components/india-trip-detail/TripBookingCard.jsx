@@ -8,13 +8,14 @@ import {
   earlyBirdRemainingLine,
   resolveEarlyBird,
 } from "@/app/lib/earlyBird";
+import { isTripBookable, isTripCompleted } from "@/app/lib/data/tripMappers";
 import {
   formatInr,
   formatUsdApprox,
   getDepartures,
 } from "./tripDetailUtils";
 
-export default function TripBookingCard({ trip }) {
+export default function TripBookingCard({ trip, exploreHref }) {
   const departures = useMemo(() => getDepartures(trip), [trip]);
   const firstAvailable = departures.find((d) => !d.soldOut) || departures[0];
   const [selectedId, setSelectedId] = useState(firstAvailable?.id || "");
@@ -25,15 +26,74 @@ export default function TripBookingCard({ trip }) {
   const price = earlyBird.displayPrice;
   const offerLine = earlyBirdOfferLine(earlyBird);
   const remainingLine = earlyBirdRemainingLine(earlyBird);
+  const completed = isTripCompleted(trip.endDate);
+  const bookable = isTripBookable(trip.startDate) && !trip.soldOut;
   const paymentsPath = `/payments?trip=${encodeURIComponent(trip.slug)}${
     selected?.startDate ? `&date=${encodeURIComponent(selected.startDate)}` : ""
   }`;
   const bookHref = `/account?next=${encodeURIComponent(paymentsPath)}`;
+  const listingHref =
+    exploreHref ||
+    (trip.destination === "International" ? "/international-trips" : "/india-trips");
   const whatsappHref = `https://wa.me/919990022835?text=${encodeURIComponent(
-    `Hi Divas Sojourn, I have a question about ${trip.title}${
-      selected?.label ? ` (${selected.label})` : ""
-    }.`,
+    completed
+      ? `Hi Divas Sojourn, I found the ${trip.title} page and want help choosing a similar upcoming trip.`
+      : `Hi Divas Sojourn, I have a question about ${trip.title}${
+          selected?.label ? ` (${selected.label})` : ""
+        }.`,
   )}`;
+
+  if (completed || !bookable) {
+    return (
+      <>
+        <aside className="space-y-5 lg:sticky lg:top-[152px]">
+          <section className="rounded-[24px] border-[1.5px] border-[rgba(214,174,60,0.45)] bg-[#141417] p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+            <p className="font-[family-name:var(--font-dm-sans)] text-[12px] font-bold uppercase tracking-[0.16em] text-[#D6AE3C]">
+              {completed ? "Departure completed" : "Booking closed"}
+            </p>
+            <p className="mt-3 font-[family-name:var(--font-playfair)] text-[28px] font-semibold leading-tight text-[#FBF8F1]">
+              This batch has finished — similar trips are open
+            </p>
+            <p className="mt-3 font-[family-name:var(--font-dm-sans)] text-[14px] leading-6 text-[#C9C3B6]">
+              This page stays live so you can still explore the itinerary. Tell us what you liked
+              and we&apos;ll help you join the next women-only departure.
+            </p>
+            <Link
+              href={listingHref}
+              className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#D6AE3C] font-[family-name:var(--font-dm-sans)] text-[16px] font-bold text-[#1A1405] transition hover:bg-[#E6BF4C]"
+            >
+              See upcoming trips
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setCallbackOpen(true)}
+              className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-full border border-[rgba(214,174,60,0.55)] font-[family-name:var(--font-dm-sans)] text-[14px] font-bold text-[#D6AE3C] transition hover:bg-[rgba(214,174,60,0.12)]"
+            >
+              Request a call back
+            </button>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-[14px] font-bold text-[#D6AE3C] transition hover:text-[#E6BF4C]"
+            >
+              Questions? WhatsApp us
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </section>
+        </aside>
+        {callbackOpen ? (
+          <CallbackModal
+            trip={trip}
+            departureLabel={selected?.label}
+            onClose={() => setCallbackOpen(false)}
+            completed
+          />
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <>
@@ -208,7 +268,7 @@ export default function TripBookingCard({ trip }) {
   );
 }
 
-function CallbackModal({ trip, departureLabel, onClose }) {
+function CallbackModal({ trip, departureLabel, onClose, completed = false }) {
   const [formData, setFormData] = useState({ name: "", phone: "", email: "" });
   const [status, setStatus] = useState("");
 
@@ -237,9 +297,11 @@ function CallbackModal({ trip, departureLabel, onClose }) {
           page: trip.shortName || trip.title || "Trip detail",
           interestedIn: trip.title || "",
           formType: "short",
-          message: `Callback request for ${trip.title || "trip"}${
-            departureLabel ? ` — ${departureLabel}` : ""
-          }`,
+          message: completed
+            ? `Completed-trip lead from ${trip.title || "trip"} page — interested in a similar upcoming departure`
+            : `Callback request for ${trip.title || "trip"}${
+                departureLabel ? ` — ${departureLabel}` : ""
+              }`,
         }),
       });
       const data = await response.json();

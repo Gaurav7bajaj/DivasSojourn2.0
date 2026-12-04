@@ -18,6 +18,7 @@ import TripDetailHero from "./TripDetailHero";
 import TripMomentsGallery from "./TripMomentsGallery";
 import TripStickyNav from "./TripStickyNav";
 import SimilarTrips from "./SimilarTrips";
+import { isTripBookable, isTripCompleted } from "@/app/lib/data/tripMappers";
 import { getDepartures, getTripGalleryPhotos } from "./tripDetailUtils";
 
 export default function TripDetailPage({
@@ -63,13 +64,17 @@ export default function TripDetailPage({
     return list;
   }, [enrichedTrip, hasItinerary]);
 
+  const completed = isTripCompleted(enrichedTrip.endDate);
+  const bookable = isTripBookable(enrichedTrip.startDate) && !enrichedTrip.soldOut;
   const firstDeparture = getDepartures(enrichedTrip).find((d) => !d.soldOut);
   const paymentsPath = `/payments?trip=${encodeURIComponent(enrichedTrip.slug)}${
     firstDeparture?.startDate
       ? `&date=${encodeURIComponent(firstDeparture.startDate)}`
       : ""
   }`;
-  const bookHref = `/account?next=${encodeURIComponent(paymentsPath)}`;
+  const bookHref = bookable
+    ? `/account?next=${encodeURIComponent(paymentsPath)}`
+    : basePath;
 
   const similar = useMemo(
     () =>
@@ -102,8 +107,19 @@ export default function TripDetailPage({
         sections={sections}
         trip={enrichedTrip}
         bookHref={bookHref}
+        bookLabel={bookable ? "Book now" : "See upcoming trips"}
         onSectionClick={handleSectionClick}
       />
+
+      {completed ? (
+        <div className="border-b border-[rgba(214,174,60,0.25)] bg-[rgba(214,174,60,0.08)] px-5 py-4 md:px-12 xl:px-24">
+          <p className="font-[family-name:var(--font-dm-sans)] text-sm leading-6 text-[#FBF8F1] md:text-[15px]">
+            This departure has completed. The page stays live for travellers discovering it —
+            explore similar upcoming trips below or leave your details and we&apos;ll help you
+            book the next one.
+          </p>
+        </div>
+      ) : null}
 
       <div className="px-5 pt-14 md:px-12 xl:px-24">
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
@@ -119,7 +135,7 @@ export default function TripDetailPage({
             <TripMomentsGallery trip={enrichedTrip} />
           </div>
 
-          <TripBookingCard trip={enrichedTrip} />
+          <TripBookingCard trip={enrichedTrip} exploreHref={basePath} />
         </div>
       </div>
 
@@ -136,9 +152,9 @@ export default function TripDetailPage({
       <ShortContactForm
         pageLabel={enrichedTrip.shortName || enrichedTrip.title}
         storageKey="divasTripDetailLeads"
-        eyebrow="Planning this trip?"
-        titleLead="Reach out"
-        titleEm="to us"
+        eyebrow={completed ? "Loved this itinerary?" : "Planning this trip?"}
+        titleLead={completed ? "We’ll match you" : "Reach out"}
+        titleEm={completed ? "to the next trip" : "to us"}
       />
 
       <ItineraryUnlockModal

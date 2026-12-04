@@ -79,6 +79,11 @@ export async function getTripById(id: string): Promise<Trip | null> {
   return row ? toTrip(row) : null;
 }
 
+/**
+ * Menu / destination nav: only upcoming trips in the public listing window.
+ * Completed Live trips stay on their detail URLs + sitemap for SEO, but are
+ * intentionally omitted here so they do not appear in the header menu.
+ */
 export async function getTripNavItems(destination?: TripDestination): Promise<TripNavItem[]> {
   const trips = await getPublishedTrips();
   const filtered = trips.filter((trip) => {

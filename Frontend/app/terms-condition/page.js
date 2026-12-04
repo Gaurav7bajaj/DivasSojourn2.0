@@ -402,16 +402,24 @@ export default function TermsConditionPage() {
         </p>
 
         <h3 className="pt-2 text-base font-semibold text-white">
-          1. Flight Selection and Disclosure
+          1. Flight Arrangements &amp; Airline Selection
         </h3>
         <p>
-          Flights shall be selected and arranged by Divas Sojourn at its
-          discretion, based on the itinerary, availability, convenience, and
-          overall trip arrangements. The airline, flight timings, routes, and
-          other relevant details will be communicated to participants in advance.
-          Participants acknowledge that flight selection is managed by Divas
-          Sojourn and is not individually customizable unless expressly agreed in
-          writing.
+          For all packages where airfare is included, Divas Sojourn reserves the
+          right to select the airline, flight timings, and routing based on
+          availability, operational convenience, and the overall trip itinerary.
+        </p>
+        <p>
+          Flights may be direct or connecting (with layovers), and may be
+          operated by any suitable airline. The final flight arrangements will be
+          made by Divas Sojourn to ensure they are aligned with the planned
+          itinerary and overall travel schedule.
+        </p>
+        <p>
+          The airline, departure/arrival timings, and routing will be
+          communicated to travellers as per the final booking arrangements.
+          Specific airlines, direct flights, or preferred flight timings are not
+          guaranteed unless explicitly confirmed in writing.
         </p>
 
         <h3 className="pt-2 text-base font-semibold text-white">

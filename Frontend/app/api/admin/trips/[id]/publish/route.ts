@@ -33,9 +33,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       trip,
       message: published
         ? trip.status === "past"
-          ? "Marked Live. Update start/end dates to a future window so it appears on public listings."
+          ? "Marked Live. It stays off the menu/listings but the public URL remains open for SEO and leads."
           : "Trip is now Live on the site."
-        : "Trip moved to Draft (hidden from the live site).",
+        : "Trip moved to Draft (hidden from listings, menu, and public URL).",
     });
   } catch (error) {
     console.error(error);

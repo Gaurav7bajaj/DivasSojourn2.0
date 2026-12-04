@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatInr, getDisplayPrice } from "./tripDetailUtils";
 
-export default function TripStickyNav({ sections, trip, bookHref, onSectionClick }) {
+export default function TripStickyNav({
+  sections,
+  trip,
+  bookHref,
+  bookLabel = "Book now",
+  onSectionClick,
+}) {
   const [activeId, setActiveId] = useState(sections[0]?.id || "overview");
   const price = getDisplayPrice(trip);
 
@@ -87,7 +93,7 @@ export default function TripStickyNav({ sections, trip, bookHref, onSectionClick
               href={bookHref}
               className="inline-flex h-[42px] items-center rounded-full bg-[#D6AE3C] px-4 font-[family-name:var(--font-dm-sans)] text-[14px] font-bold text-[#1A1405] transition hover:bg-[#E6BF4C]"
             >
-              Book now
+              {bookLabel}
             </Link>
           </div>
         </div>
@@ -97,7 +103,7 @@ export default function TripStickyNav({ sections, trip, bookHref, onSectionClick
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/8 bg-[#0F0F12]/95 px-5 py-3 backdrop-blur md:hidden">
         <div className="flex items-center justify-between gap-3">
           <div>
-            {price > 0 ? (
+            {price > 0 && bookLabel === "Book now" ? (
               <>
                 <p className="font-[family-name:var(--font-dm-sans)] text-[12px] text-[#8F897D]">From</p>
                 <p className="font-[family-name:var(--font-dm-sans)] text-[18px] font-bold text-[#FBF8F1]">
@@ -106,7 +112,7 @@ export default function TripStickyNav({ sections, trip, bookHref, onSectionClick
               </>
             ) : (
               <p className="font-[family-name:var(--font-dm-sans)] text-[16px] font-bold text-[#D6AE3C]">
-                Coming soon
+                {bookLabel === "Book now" ? "Coming soon" : "Next departures"}
               </p>
             )}
           </div>
@@ -114,7 +120,7 @@ export default function TripStickyNav({ sections, trip, bookHref, onSectionClick
             href={bookHref}
             className="inline-flex h-11 min-w-[140px] items-center justify-center rounded-full bg-[#D6AE3C] px-5 font-[family-name:var(--font-dm-sans)] text-[14px] font-bold text-[#1A1405]"
           >
-            Book now
+            {bookLabel}
           </Link>
         </div>
       </div>
