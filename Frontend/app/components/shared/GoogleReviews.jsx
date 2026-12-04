@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GOOGLE, REVIEWS } from "../../data/googleReviews";
 
 function GoogleG({ className = "h-5 w-5" }) {
@@ -104,9 +104,39 @@ function ReviewCard({ review, inert = false }) {
 
 function MarqueeRow({ reviews, reverse = false }) {
   const list = reviews.length ? reviews : [];
+  const [paused, setPaused] = useState(false);
+  const resumeTimer = useRef(null);
+
+  const clearResumeTimer = () => {
+    if (resumeTimer.current != null) {
+      clearTimeout(resumeTimer.current);
+      resumeTimer.current = null;
+    }
+  };
+
+  const pause = () => {
+    clearResumeTimer();
+    setPaused(true);
+  };
+
+  const scheduleResume = () => {
+    clearResumeTimer();
+    // Brief delay so a tap can register; also covers missed touchend after scroll
+    resumeTimer.current = setTimeout(() => {
+      resumeTimer.current = null;
+      setPaused(false);
+    }, 400);
+  };
+
+  useEffect(() => () => clearResumeTimer(), []);
 
   return (
-    <div className={`google-reviews-row ${reverse ? "is-reverse" : ""}`}>
+    <div
+      className={`google-reviews-row ${reverse ? "is-reverse" : ""} ${paused ? "is-paused" : ""}`}
+      onTouchStart={pause}
+      onTouchEnd={scheduleResume}
+      onTouchCancel={scheduleResume}
+    >
       <div className="google-reviews-track">
         <div className="google-reviews-set flex gap-4 pr-4">
           {list.map((review, index) => (
@@ -200,8 +230,14 @@ export default function GoogleReviews({
         .google-reviews-row.is-reverse .google-reviews-track {
           animation-name: google-reviews-marquee-reverse;
         }
-        .google-reviews-row:hover .google-reviews-track,
-        .google-reviews-row:focus-within .google-reviews-track {
+        /* Hover pause only on real pointers — iOS sticky :hover was freezing the marquee after tap */
+        @media (hover: hover) and (pointer: fine) {
+          .google-reviews-row:hover .google-reviews-track,
+          .google-reviews-row:focus-within .google-reviews-track {
+            animation-play-state: paused;
+          }
+        }
+        .google-reviews-row.is-paused .google-reviews-track {
           animation-play-state: paused;
         }
         @keyframes google-reviews-marquee {
@@ -212,40 +248,26 @@ export default function GoogleReviews({
           from { transform: translateX(-50%); }
           to { transform: translateX(0); }
         }
-        @media (max-width: 767px) {
-          .google-reviews-row {
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            touch-action: pan-x;
-          }
-          .google-reviews-row::-webkit-scrollbar { display: none; }
-          .google-reviews-track {
-            animation: none;
-          }
-          .google-reviews-set:last-child {
-            display: none;
-          }
-          .google-review-card {
-            scroll-snap-align: start;
-          }
-        }
+        /*
+          Mobile: keep CSS marquee (no overflow-x scroller).
+          Nested overflow-x:auto rows trap vertical page scroll on iOS/Android
+          even with touch-action: pan-x pan-y.
+        */
         @media (prefers-reduced-motion: reduce) {
-          .google-reviews-row {
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-          }
-          .google-reviews-row::-webkit-scrollbar { display: none; }
           .google-reviews-track {
             animation: none !important;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 100%;
+            justify-content: center;
+            row-gap: 1rem;
+            padding-inline: 1.25rem;
           }
           .google-reviews-set:last-child {
             display: none;
           }
-          .google-review-card {
-            scroll-snap-align: start;
+          .google-reviews-row {
+            overflow: visible;
           }
         }
       `}</style>
@@ -311,7 +333,7 @@ export default function GoogleReviews({
 
       <p className="mt-5 px-5 text-center font-[family-name:var(--font-dm-sans)] text-[12px] text-[#8F897D] md:text-[13px]">
         <span className="hidden md:inline">Hover to pause · tap any review to read it on Google</span>
-        <span className="md:hidden">Swipe or tap any review to read it on Google</span>
+        <span className="md:hidden">Tap any review to read it on Google</span>
       </p>
     </section>
   );
