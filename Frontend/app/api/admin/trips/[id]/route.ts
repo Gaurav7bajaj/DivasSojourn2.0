@@ -46,13 +46,25 @@ export async function PUT(request: Request, context: RouteContext) {
     const galleryFiles = formData
       .getAll("galleryImages")
       .filter((item): item is File => item instanceof File && item.size > 0);
+    let newCaptions: string[] = [];
+    try {
+      const raw = String(formData.get("galleryCaptions") || "[]");
+      const parsedCaptions = JSON.parse(raw);
+      newCaptions = Array.isArray(parsedCaptions) ? parsedCaptions.map((c) => String(c || "")) : [];
+    } catch {
+      newCaptions = [];
+    }
     const uploadedGallery = [...keepGallery];
-    for (const file of galleryFiles) {
+    for (let i = 0; i < galleryFiles.length; i += 1) {
+      const file = galleryFiles[i];
       const upload = await saveUploadedImage(file, "trips");
       if (upload.error || !upload.url) {
         return NextResponse.json({ error: upload.error || "Gallery upload failed." }, { status: 400 });
       }
-      uploadedGallery.push(upload.url);
+      uploadedGallery.push({
+        url: upload.url,
+        caption: String(newCaptions[i] || "").trim(),
+      });
     }
 
     let pdfPath = parsed.pdfPath ?? existing.pdfPath;

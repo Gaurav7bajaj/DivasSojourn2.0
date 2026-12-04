@@ -83,17 +83,38 @@ export function getDisplayPrice(trip) {
 }
 
 export function getTripGalleryPhotos(trip) {
-  const gallery = Array.isArray(trip?.galleryImages)
-    ? trip.galleryImages.filter(Boolean)
-    : [];
-  const hero = trip?.image ? [trip.image] : [];
-  const unique = [...new Set([...gallery, ...hero])];
-  return unique.map((src, index) => ({
+  const rawGallery = Array.isArray(trip?.galleryImages) ? trip.galleryImages : [];
+  const galleryItems = rawGallery
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const url = entry.trim();
+        return url ? { url, caption: "" } : null;
+      }
+      if (!entry || typeof entry !== "object") return null;
+      const url = String(entry.url || entry.src || "").trim();
+      if (!url) return null;
+      return { url, caption: String(entry.caption || "").trim() };
+    })
+    .filter(Boolean);
+
+  const seen = new Set();
+  const ordered = [];
+  for (const item of galleryItems) {
+    if (seen.has(item.url)) continue;
+    seen.add(item.url);
+    ordered.push(item);
+  }
+  if (trip?.image && !seen.has(trip.image)) {
+    ordered.push({ url: trip.image, caption: "" });
+  }
+
+  return ordered.map((item, index) => ({
     id: `${trip.slug || "trip"}-photo-${index}`,
-    src,
-    alt: trip.highlights?.[index] || `${trip.title} photo ${index + 1}`,
+    src: item.url,
+    alt: item.caption || `${trip.title} photo ${index + 1}`,
     destination: getTripPlaceLabel(trip),
-    caption: trip.highlights?.[index] || trip.shortName || trip.title,
+    // Captions are per-photo only — never fall back to trip highlights.
+    caption: item.caption,
   }));
 }
 

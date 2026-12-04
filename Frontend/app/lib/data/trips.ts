@@ -250,8 +250,14 @@ export async function deleteTrip(id: string): Promise<boolean> {
     await deleteUploadedFileIfLocal(existing.pdfPath);
   }
   const gallery = Array.isArray(existing.galleryImages) ? existing.galleryImages : [];
-  for (const url of gallery) {
-    if (typeof url === "string" && url.startsWith("/uploads/")) {
+  for (const entry of gallery) {
+    const url =
+      typeof entry === "string"
+        ? entry
+        : entry && typeof entry === "object" && "url" in entry
+          ? String((entry as { url?: unknown }).url || "")
+          : "";
+    if (url.startsWith("/uploads/")) {
       await deleteUploadedFileIfLocal(url);
     }
   }

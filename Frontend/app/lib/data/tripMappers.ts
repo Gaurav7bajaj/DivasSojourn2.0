@@ -14,6 +14,7 @@ import type {
   UpcomingTripCard,
   TripNavItem,
 } from "./types";
+import { normalizeGalleryImages } from "./tripGallery";
 import { deriveCountryLabel } from "./tripCountry";
 import { deriveRegionLabel } from "./tripRegion";
 
@@ -169,7 +170,7 @@ export function toTrip(row: PrismaTripRow): Trip {
     slug: row.slug,
     destination,
     image: row.image,
-    galleryImages: asStringArray(row.galleryImages),
+    galleryImages: normalizeGalleryImages(row.galleryImages),
     pdfPath: row.pdfPath ?? undefined,
     sourcePdf: row.sourcePdf ?? undefined,
     dates: row.dates,

@@ -4,7 +4,14 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GripVertical } from "lucide-react";
-import type { Trip, TripAccommodation, TripItineraryDay, TripWomanJoining } from "@/app/lib/data/types";
+import { normalizeGalleryImages } from "@/app/lib/data/tripGallery";
+import type {
+  Trip,
+  TripAccommodation,
+  TripGalleryImage,
+  TripItineraryDay,
+  TripWomanJoining,
+} from "@/app/lib/data/types";
 import { slugify } from "@/app/lib/slugify";
 
 const fileButtonClass =
@@ -106,11 +113,15 @@ export default function TripForm({ mode, initial }: TripFormProps) {
   const [published, setPublished] = useState(initial?.published ?? true);
   const [soldOut, setSoldOut] = useState(initial?.soldOut ?? false);
   const [image, setImage] = useState(initial?.image || "");
-  const [galleryImages, setGalleryImages] = useState<string[]>(initial?.galleryImages || []);
+  const [galleryImages, setGalleryImages] = useState<TripGalleryImage[]>(() =>
+    normalizeGalleryImages(initial?.galleryImages),
+  );
   const [pdfPath, setPdfPath] = useState(initial?.pdfPath || "");
   const [sourcePdf, setSourcePdf] = useState(initial?.sourcePdf || "");
   const [coverFile, setCoverFile] = useState<File | null>(null);
-  const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [galleryPending, setGalleryPending] = useState<
+    { id: string; file: File; caption: string }[]
+  >([]);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [dates, setDates] = useState(initial?.dates || "");
   const [startDate, setStartDate] = useState(initial?.startDate || "");
@@ -183,8 +194,12 @@ export default function TripForm({ mode, initial }: TripFormProps) {
   }, [coverFile, image]);
 
   const galleryPendingPreviews = useMemo(
-    () => galleryFiles.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    [galleryFiles],
+    () =>
+      galleryPending.map((item) => ({
+        ...item,
+        url: URL.createObjectURL(item.file),
+      })),
+    [galleryPending],
   );
 
   useEffect(() => {
@@ -249,7 +264,11 @@ export default function TripForm({ mode, initial }: TripFormProps) {
       const formData = new FormData();
       formData.set("payload", JSON.stringify(payload));
       if (coverFile) formData.set("coverImage", coverFile);
-      galleryFiles.forEach((file) => formData.append("galleryImages", file));
+      galleryPending.forEach((item) => formData.append("galleryImages", item.file));
+      formData.set(
+        "galleryCaptions",
+        JSON.stringify(galleryPending.map((item) => item.caption.trim())),
+      );
       if (pdfFile) formData.set("pdf", pdfFile);
 
       const response = await fetch(
@@ -409,45 +428,89 @@ export default function TripForm({ mode, initial }: TripFormProps) {
         </div>
 
         <div className="space-y-3">
-          <p className="text-sm font-bold">Gallery images</p>
+          <div>
+            <p className="text-sm font-bold">Gallery images</p>
+            <p className="mt-1 text-xs font-medium text-[#777777]">
+              Optional caption under each photo (shown on the trip page). Captions are separate from
+              Highlights.
+            </p>
+          </div>
           {galleryImages.length || galleryPendingPreviews.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {galleryImages.map((url) => (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {galleryImages.map((item) => (
                 <div
-                  key={url}
-                  className="group relative overflow-hidden rounded-xl border border-black/10 bg-[#FAFAFA]"
+                  key={item.url}
+                  className="overflow-hidden rounded-xl border border-black/10 bg-[#FAFAFA]"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt="Gallery" className="h-32 w-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setGalleryImages((prev) => prev.filter((item) => item !== url))}
-                    className="absolute right-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white opacity-95 shadow hover:bg-red-500"
-                    title="Remove from gallery"
-                  >
-                    Remove
-                  </button>
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.url} alt={item.caption || "Gallery"} className="h-36 w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGalleryImages((prev) => prev.filter((row) => row.url !== item.url))
+                      }
+                      className="absolute right-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white opacity-95 shadow hover:bg-red-500"
+                      title="Remove from gallery"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <label className="block px-3 py-2 text-[11px] font-bold text-[#555555]">
+                    Caption
+                    <input
+                      type="text"
+                      value={item.caption}
+                      placeholder="e.g. Sigiriya Lion Rock"
+                      onChange={(e) =>
+                        setGalleryImages((prev) =>
+                          prev.map((row) =>
+                            row.url === item.url ? { ...row, caption: e.target.value } : row,
+                          ),
+                        )
+                      }
+                      className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal text-black outline-none focus:border-[#0F9B9B]"
+                    />
+                  </label>
                 </div>
               ))}
-              {galleryPendingPreviews.map(({ file, url }) => (
+              {galleryPendingPreviews.map((item) => (
                 <div
-                  key={url}
-                  className="group relative overflow-hidden rounded-xl border-2 border-[#2563EB] bg-[#FAFAFA]"
+                  key={item.id}
+                  className="overflow-hidden rounded-xl border-2 border-[#2563EB] bg-[#FAFAFA]"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={file.name} className="h-32 w-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 bg-[#2563EB]/90 px-2 py-1 text-[10px] font-bold text-white">
-                    New · {file.name}
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.url} alt={item.file.name} className="h-36 w-full object-cover" />
+                    <div className="absolute inset-x-0 top-0 bg-[#2563EB]/90 px-2 py-1 text-[10px] font-bold text-white">
+                      New · {item.file.name}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGalleryPending((prev) => prev.filter((row) => row.id !== item.id))
+                      }
+                      className="absolute right-2 top-8 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow hover:bg-red-500"
+                    >
+                      Remove
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setGalleryFiles((prev) => prev.filter((item) => item !== file))
-                    }
-                    className="absolute right-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow hover:bg-red-500"
-                  >
-                    Remove
-                  </button>
+                  <label className="block px-3 py-2 text-[11px] font-bold text-[#555555]">
+                    Caption
+                    <input
+                      type="text"
+                      value={item.caption}
+                      placeholder="e.g. Sigiriya Lion Rock"
+                      onChange={(e) =>
+                        setGalleryPending((prev) =>
+                          prev.map((row) =>
+                            row.id === item.id ? { ...row, caption: e.target.value } : row,
+                          ),
+                        )
+                      }
+                      className="mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-normal text-black outline-none focus:border-[#0F9B9B]"
+                    />
+                  </label>
                 </div>
               ))}
             </div>
@@ -467,7 +530,14 @@ export default function TripForm({ mode, initial }: TripFormProps) {
                 onChange={(e) => {
                   const files = Array.from(e.target.files || []);
                   if (!files.length) return;
-                  setGalleryFiles((prev) => [...prev, ...files]);
+                  setGalleryPending((prev) => [
+                    ...prev,
+                    ...files.map((file) => ({
+                      id: newClientId(),
+                      file,
+                      caption: "",
+                    })),
+                  ]);
                   e.target.value = "";
                 }}
               />

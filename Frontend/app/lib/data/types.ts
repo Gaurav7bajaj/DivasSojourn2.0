@@ -120,6 +120,12 @@ export type TripFinancialDetails = {
   upi?: string;
 };
 
+/** Trip detail gallery photo with optional caption (independent of highlights). */
+export type TripGalleryImage = {
+  url: string;
+  caption: string;
+};
+
 export type Trip = {
   id: string;
   title: string;
@@ -127,7 +133,7 @@ export type Trip = {
   slug: string;
   destination: TripDestination;
   image: string;
-  galleryImages: string[];
+  galleryImages: TripGalleryImage[];
   pdfPath?: string;
   sourcePdf?: string;
   dates: string;
@@ -171,7 +177,7 @@ export type TripCreateInput = {
   slug?: string;
   destination: TripDestination;
   image?: string;
-  galleryImages?: string[];
+  galleryImages?: TripGalleryImage[];
   pdfPath?: string;
   sourcePdf?: string;
   dates?: string;

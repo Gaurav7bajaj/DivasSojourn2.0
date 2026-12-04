@@ -1,3 +1,4 @@
+import { parseGalleryImagesInput } from "@/app/lib/data/tripGallery";
 import type { TripCreateInput, TripDestination } from "@/app/lib/data/types";
 
 export function parseTripPayload(raw: string): TripCreateInput | { error: string } {
@@ -28,9 +29,7 @@ export function parseTripPayload(raw: string): TripCreateInput | { error: string
       slug: data.slug ? String(data.slug).trim() : undefined,
       destination: destination as TripDestination,
       image: data.image ? String(data.image) : undefined,
-      galleryImages: Array.isArray(data.galleryImages)
-        ? data.galleryImages.map(String)
-        : undefined,
+      galleryImages: parseGalleryImagesInput(data.galleryImages),
       pdfPath: data.pdfPath ? String(data.pdfPath) : undefined,
       sourcePdf: data.sourcePdf ? String(data.sourcePdf) : undefined,
       dates: data.dates ? String(data.dates) : undefined,

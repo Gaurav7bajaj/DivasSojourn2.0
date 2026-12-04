@@ -52,7 +52,7 @@ export default function TripMomentsGallery({ trip }) {
                 "group relative h-full w-full overflow-hidden rounded-2xl bg-[#18181C] text-left",
                 isHero ? "col-span-2 row-span-2" : "",
               ].join(" ")}
-              aria-label={`Open photo: ${photo.caption}`}
+              aria-label={photo.caption ? `Open photo: ${photo.caption}` : `Open photo ${index + 1}`}
             >
               <Image
                 src={photo.src}
@@ -63,9 +63,11 @@ export default function TripMomentsGallery({ trip }) {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(8,8,10,0.72)] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[12px] font-semibold text-[#FBF8F1]">
-                {photo.caption}
-              </span>
+              {photo.caption ? (
+                <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(8,8,10,0.72)] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[12px] font-semibold text-[#FBF8F1]">
+                  {photo.caption}
+                </span>
+              ) : null}
             </button>
           );
         })}
