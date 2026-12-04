@@ -58,7 +58,7 @@ export default function TripDetailPage({
     ) {
       list.push({ id: "who", label: "Who's going" });
     }
-    if (getTripGalleryPhotos(enrichedTrip).length >= 3) {
+    if (getTripGalleryPhotos(enrichedTrip).length >= 1) {
       list.push({ id: "gallery", label: "Gallery" });
     }
     return list;
