@@ -111,6 +111,7 @@ export default function TripForm({ mode, initial }: TripFormProps) {
     initial?.destination || "India",
   );
   const [published, setPublished] = useState(initial?.published ?? true);
+  const [showInMenu, setShowInMenu] = useState(initial?.showInMenu ?? true);
   const [soldOut, setSoldOut] = useState(initial?.soldOut ?? false);
   const [image, setImage] = useState(initial?.image || "");
   const [galleryImages, setGalleryImages] = useState<TripGalleryImage[]>(() =>
@@ -224,6 +225,7 @@ export default function TripForm({ mode, initial }: TripFormProps) {
         slug: displaySlug,
         destination,
         published,
+        showInMenu,
         soldOut,
         image,
         galleryImages,
@@ -370,6 +372,23 @@ export default function TripForm({ mode, initial }: TripFormProps) {
             still open the page — they drop off the menu / listings / calendar automatically after
             departure, while the detail URL stays available for leads.
           </p>
+          <label className="inline-flex items-start gap-2 text-sm font-bold">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={showInMenu}
+              onChange={(e) => setShowInMenu(e.target.checked)}
+              disabled={!published}
+            />
+            <span>
+              Show in menu
+              <span className="mt-0.5 block text-xs font-normal text-black/50">
+                Header / India & International dropdowns. Turn off to keep the trip Live (URL,
+                listings, calendar) without listing it in the nav. Draft trips never appear in the
+                menu.
+              </span>
+            </span>
+          </label>
           <label className="inline-flex items-center gap-2 text-sm font-bold">
             <input type="checkbox" checked={soldOut} onChange={(e) => setSoldOut(e.target.checked)} />
             Sold out

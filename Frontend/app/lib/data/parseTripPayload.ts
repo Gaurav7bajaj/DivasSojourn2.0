@@ -67,6 +67,7 @@ export function parseTripPayload(raw: string): TripCreateInput | { error: string
         ? data.cancellationLinks.map(String)
         : [],
       published: data.published !== false,
+      showInMenu: data.showInMenu !== false,
     };
   } catch {
     return { error: "Invalid trip payload." };

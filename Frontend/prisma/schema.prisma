@@ -99,6 +99,8 @@ model Trip {
   financialDetails     Json?
   cancellationLinks    Json?
   published            Boolean  @default(true)
+  /// When false, Live trips stay on their URLs/listings but are hidden from header/menu nav.
+  showInMenu           Boolean  @default(true)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   bookings             Booking[]

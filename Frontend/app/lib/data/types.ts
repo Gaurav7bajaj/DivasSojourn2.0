@@ -165,6 +165,8 @@ export type Trip = {
   financialDetails: TripFinancialDetails;
   cancellationLinks: string[];
   published: boolean;
+  /** When false, trip is omitted from header / destination menus */
+  showInMenu: boolean;
   /** Computed at read time from startDate */
   status: "upcoming" | "past";
   createdAt: string;
@@ -209,6 +211,7 @@ export type TripCreateInput = {
   financialDetails?: TripFinancialDetails;
   cancellationLinks?: string[];
   published?: boolean;
+  showInMenu?: boolean;
 };
 
 export type TripUpdateInput = Partial<TripCreateInput>;

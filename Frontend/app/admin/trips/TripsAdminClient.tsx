@@ -87,6 +87,7 @@ export default function TripsAdminClient() {
           trip.pickupLocation,
           trip.dropLocation,
           trip.published ? "live published" : "draft",
+          trip.showInMenu ? "menu shown" : "menu hidden",
           isItineraryComplete(trip) ? "itinerary completed" : "itinerary pending empty",
         ]),
       ),
@@ -316,6 +317,7 @@ function TripSection({
               <th className="px-4 py-3">Dates</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Published</th>
+              <th className="px-4 py-3">Menu</th>
               <th className="px-4 py-3">Itinerary</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
@@ -323,13 +325,14 @@ function TripSection({
           <tbody>
             {trips.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-[#666666]">
+                <td colSpan={8} className="px-4 py-8 text-center text-[#666666]">
                   {emptyLabel}
                 </td>
               </tr>
             ) : (
               trips.map((trip) => {
                 const itineraryComplete = isItineraryComplete(trip);
+                const inMenu = trip.published && trip.showInMenu !== false;
                 return (
                   <tr
                     key={trip.id}
@@ -383,6 +386,22 @@ function TripSection({
                       >
                         {trip.published ? "Live" : "Draft"}
                       </button>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          inMenu
+                            ? "bg-sky-50 text-sky-700"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                        title={
+                          inMenu
+                            ? "Shown in header / destination menus"
+                            : "Hidden from menus (edit trip to change)"
+                        }
+                      >
+                        {inMenu ? "In menu" : "Hidden"}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span

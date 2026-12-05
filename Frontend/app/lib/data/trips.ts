@@ -80,13 +80,14 @@ export async function getTripById(id: string): Promise<Trip | null> {
 }
 
 /**
- * Menu / destination nav: only upcoming trips in the public listing window.
+ * Menu / destination nav: only upcoming Live trips marked showInMenu.
  * Completed Live trips stay on their detail URLs + sitemap for SEO, but are
  * intentionally omitted here so they do not appear in the header menu.
  */
 export async function getTripNavItems(destination?: TripDestination): Promise<TripNavItem[]> {
   const trips = await getPublishedTrips();
   const filtered = trips.filter((trip) => {
+    if (!trip.showInMenu) return false;
     if (!isWithinPublicListingWindow(trip.startDate)) return false;
     if (destination && trip.destination !== destination) return false;
     return true;
@@ -145,6 +146,7 @@ export async function createTrip(input: TripCreateInput): Promise<Trip> {
           financialDetails: input.financialDetails ?? {},
           cancellationLinks: input.cancellationLinks ?? [],
           published: input.published ?? true,
+          showInMenu: input.showInMenu ?? true,
         },
       });
       return toTrip(row);
@@ -223,6 +225,7 @@ export async function updateTrip(id: string, input: TripUpdateInput): Promise<Tr
       financialDetails: jsonOrUndefined(input.financialDetails),
       cancellationLinks: jsonOrUndefined(input.cancellationLinks),
       published: input.published,
+      showInMenu: input.showInMenu,
     },
   });
 

@@ -155,6 +155,7 @@ type PrismaTripRow = {
   financialDetails: Prisma.JsonValue | null;
   cancellationLinks: Prisma.JsonValue | null;
   published: boolean;
+  showInMenu: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -202,6 +203,7 @@ export function toTrip(row: PrismaTripRow): Trip {
     financialDetails: asFinancialDetails(row.financialDetails),
     cancellationLinks: asStringArray(row.cancellationLinks),
     published: row.published,
+    showInMenu: row.showInMenu !== false,
     status: computeTripStatus(row.startDate),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
