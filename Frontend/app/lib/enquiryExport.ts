@@ -11,6 +11,13 @@ export type EnquiryExportRow = {
   travelDate: string;
   travelers: string;
   formType: string;
+  source?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  gclid?: string;
+  referrer?: string;
+  landingPage?: string;
   read: boolean;
   createdAt: string;
   /** Stable display number (oldest lead = 1). */
@@ -26,7 +33,14 @@ const CSV_HEADERS = [
   "Created at",
   "Status",
   "Form type",
-  "Page / source",
+  "Page",
+  "Source",
+  "Landing page",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "gclid",
+  "Referrer",
   "Interested in",
   "Travel date",
   "Travelers",
@@ -120,6 +134,13 @@ function rowValues(enquiry: EnquiryExportRow): string[] {
     enquiry.read ? "Read" : "Unread",
     formTypeLabel(enquiry.formType),
     cell(enquiry.page),
+    cell(enquiry.source),
+    cell(enquiry.landingPage),
+    cell(enquiry.utmSource),
+    cell(enquiry.utmMedium),
+    cell(enquiry.utmCampaign),
+    cell(enquiry.gclid),
+    cell(enquiry.referrer),
     cell(enquiry.interestedIn),
     cell(enquiry.travelDate),
     cell(enquiry.travelers),

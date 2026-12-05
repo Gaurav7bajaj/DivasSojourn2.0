@@ -3,10 +3,29 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, Phone } from "lucide-react";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 
 const WHATSAPP_URL = "https://wa.me/919990022835";
 const PHONE_DISPLAY = "+91-99900 22835";
 const PHONE_HREF = "tel:+919990022835";
+
+function resolveFormName(pageLabel, formName) {
+  if (formName) return formName;
+  const map = {
+    Home: "home_contact",
+    "India Trips": "india_trips_contact",
+    "International Trips": "international_trips_contact",
+    "About Us": "about_contact",
+    Blogs: "blogs_contact",
+    Gallery: "gallery_contact",
+    Calendar: "calendar_contact",
+    "Upcoming Trips": "upcoming_trips_contact",
+  };
+  if (map[pageLabel]) return map[pageLabel];
+  if (pageLabel) return "trip_contact";
+  return "short_contact";
+}
 
 function WhatsAppIcon({ className }) {
   return (
@@ -36,6 +55,8 @@ export default function ShortContactForm({
   replyHours = "24 hours",
   storageKey = "divasShortLeads",
   pageLabel = "",
+  formName = "",
+  tripSlug = "",
 }) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
@@ -85,6 +106,7 @@ export default function ShortContactForm({
           ...values,
           page: pageLabel,
           formType: "short",
+          ...getAttributionForEnquiry(),
         }),
       });
       const data = await response.json();
@@ -95,6 +117,11 @@ export default function ShortContactForm({
         }));
         return;
       }
+
+      trackEvent(
+        "generate_lead",
+        leadEventParams(resolveFormName(pageLabel, formName), tripSlug),
+      );
 
       try {
         const formEntry = {

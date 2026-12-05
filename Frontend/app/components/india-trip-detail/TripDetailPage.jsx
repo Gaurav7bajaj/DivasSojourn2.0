@@ -152,6 +152,8 @@ export default function TripDetailPage({
       <ShortContactForm
         pageLabel={enrichedTrip.shortName || enrichedTrip.title}
         storageKey="divasTripDetailLeads"
+        formName="trip_contact"
+        tripSlug={enrichedTrip.slug || ""}
         eyebrow={completed ? "Loved this itinerary?" : "Planning this trip?"}
         titleLead={completed ? "We’ll match you" : "Reach out"}
         titleEm={completed ? "to the next trip" : "to us"}

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 import {
   earlyBirdOfferLine,
   earlyBirdRemainingLine,
@@ -302,6 +304,7 @@ function CallbackModal({ trip, departureLabel, onClose, completed = false }) {
             : `Callback request for ${trip.title || "trip"}${
                 departureLabel ? ` — ${departureLabel}` : ""
               }`,
+          ...getAttributionForEnquiry(),
         }),
       });
       const data = await response.json();
@@ -309,6 +312,10 @@ function CallbackModal({ trip, departureLabel, onClose, completed = false }) {
         setStatus(data.error || "Unable to submit. Please try again.");
         return;
       }
+      trackEvent(
+        "generate_lead",
+        leadEventParams("trip_enquiry", trip.slug || ""),
+      );
       setStatus("Thanks. Our team will call you back shortly.");
       setFormData({ name: "", phone: "", email: "" });
     } catch {

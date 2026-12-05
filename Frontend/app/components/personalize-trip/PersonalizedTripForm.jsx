@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Loader2, Minus, Plus } from "lucide-react";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 
 const DESTINATION_CHIPS = ["Bali", "Himachal", "Kerala", "Japan", "Open to ideas"];
 
@@ -188,6 +190,7 @@ export default function PersonalizedTripForm() {
           occasion: values.occasion,
           stayPreference: values.stayPreference,
           travelStyle,
+          ...getAttributionForEnquiry(),
         }),
       });
       const data = await response.json();
@@ -198,6 +201,8 @@ export default function PersonalizedTripForm() {
         }));
         return;
       }
+
+      trackEvent("generate_lead", leadEventParams("personalize_trip"));
 
       try {
         const formEntry = {

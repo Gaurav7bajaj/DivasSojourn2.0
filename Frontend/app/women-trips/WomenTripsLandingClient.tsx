@@ -14,6 +14,8 @@ import type {
   LandingReview,
   WomenTripCard,
 } from "./lib/loadLandingData";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 import {
   LEAD_TRIP_STORAGE_KEY,
   captureUtmParams,
@@ -222,11 +224,11 @@ export default function WomenTripsLandingClient({ trips, faqs, reviews, stats }:
           phone,
           message,
           page: WOMEN_TRIPS_SOURCE,
-          source: WOMEN_TRIPS_SOURCE,
           interestedIn,
           travelers: city.trim(),
           travelDate: selected?.dates || "",
           formType: "short",
+          ...getAttributionForEnquiry(),
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -234,6 +236,11 @@ export default function WomenTripsLandingClient({ trips, faqs, reviews, stats }:
         setFormError(data.error || "Unable to submit enquiry. Please try again.");
         return;
       }
+
+      trackEvent(
+        "generate_lead",
+        leadEventParams("women_trips", selected?.slug || tripSlug || ""),
+      );
 
       try {
         sessionStorage.setItem(LEAD_TRIP_STORAGE_KEY, interestedIn);

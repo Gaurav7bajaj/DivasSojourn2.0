@@ -12,6 +12,7 @@ import {
   createTravelerToken,
   travelerCookieOptions,
 } from "@/app/lib/travelerSession";
+import { parseEnquiryAttribution } from "@/app/lib/parseEnquiryAttribution";
 import { sendEnquiryNotificationEmail } from "@/app/lib/sendEnquiryEmail";
 import { validateOtp } from "@/app/lib/smsalert";
 
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
       const message = tripSlug
         ? `Unlocked itinerary for trip: ${tripSlug}`
         : "Unlocked trip itinerary via phone OTP";
+      const attribution = parseEnquiryAttribution(body);
       const enquiry = await prisma.enquiry.create({
         data: {
           name: fullName,
@@ -112,6 +114,13 @@ export async function POST(request: Request) {
           page: pageLabel,
           interestedIn: tripName || tripSlug || "",
           formType: "itinerary",
+          source: attribution.source,
+          utmSource: attribution.utmSource,
+          utmMedium: attribution.utmMedium,
+          utmCampaign: attribution.utmCampaign,
+          gclid: attribution.gclid,
+          referrer: attribution.referrer,
+          landingPage: attribution.landingPage,
         },
       });
       void sendEnquiryNotificationEmail({

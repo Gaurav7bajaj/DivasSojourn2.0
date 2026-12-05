@@ -23,6 +23,13 @@ type Enquiry = {
   travelDate: string;
   travelers: string;
   formType: string;
+  source?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  gclid?: string;
+  referrer?: string;
+  landingPage?: string;
   read: boolean;
   createdAt: string;
 };
@@ -206,6 +213,11 @@ export default function EnquiriesAdminClient() {
         enquiry.travelDate,
         enquiry.travelers,
         enquiry.formType,
+        enquiry.source,
+        enquiry.landingPage,
+        enquiry.utmSource,
+        enquiry.utmCampaign,
+        enquiry.gclid,
         enquiry.read ? "read" : "unread new",
         leadNo != null ? String(leadNo) : "",
         leadNo != null ? `#${leadNo}` : "",
@@ -339,6 +351,16 @@ export default function EnquiriesAdminClient() {
                     {new Date(enquiry.createdAt).toLocaleString()} ·{" "}
                     {formTypeLabel(enquiry.formType)}
                   </p>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#555555]">
+                    <span className="rounded-full bg-[#0F9B9B]/10 px-2.5 py-0.5 font-semibold text-[#0B6F6F]">
+                      Source: {enquiry.source?.trim() || "—"}
+                    </span>
+                    {enquiry.landingPage?.trim() ? (
+                      <span className="truncate max-w-[min(100%,20rem)]" title={enquiry.landingPage}>
+                        Landing: {enquiry.landingPage}
+                      </span>
+                    ) : null}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {!enquiry.read ? (
@@ -415,6 +437,51 @@ export default function EnquiriesAdminClient() {
                     </span>
                   ) : null}
                 </div>
+              )}
+
+              {(enquiry.source ||
+                enquiry.utmSource ||
+                enquiry.utmMedium ||
+                enquiry.utmCampaign ||
+                enquiry.gclid ||
+                enquiry.referrer ||
+                enquiry.landingPage) && (
+                <dl className="mt-3 grid gap-1.5 rounded-xl border border-black/5 bg-[#FAFAFA] px-4 py-3 text-xs text-[#555555] sm:grid-cols-2">
+                  <div>
+                    <dt className="font-semibold text-[#888888]">Source</dt>
+                    <dd className="mt-0.5 text-[#1A1A1A]">{enquiry.source || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#888888]">Landing page</dt>
+                    <dd className="mt-0.5 break-all text-[#1A1A1A]">
+                      {enquiry.landingPage || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#888888]">utm_source</dt>
+                    <dd className="mt-0.5 text-[#1A1A1A]">{enquiry.utmSource || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#888888]">utm_medium</dt>
+                    <dd className="mt-0.5 text-[#1A1A1A]">{enquiry.utmMedium || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#888888]">utm_campaign</dt>
+                    <dd className="mt-0.5 text-[#1A1A1A]">{enquiry.utmCampaign || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#888888]">gclid</dt>
+                    <dd className="mt-0.5 break-all font-mono text-[#1A1A1A]">
+                      {enquiry.gclid || "—"}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="font-semibold text-[#888888]">Referrer</dt>
+                    <dd className="mt-0.5 break-all text-[#1A1A1A]">
+                      {enquiry.referrer || "—"}
+                    </dd>
+                  </div>
+                </dl>
               )}
 
               {enquiry.message ? (

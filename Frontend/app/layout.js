@@ -2,6 +2,8 @@ import "./globals.css";
 import { unstable_cache } from "next/cache";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import AppShell from "./components/AppShell";
+import AttributionCapture from "./components/analytics/AttributionCapture";
+import LeadClickTracker from "./components/analytics/LeadClickTracker";
 import SiteAnalytics from "./components/analytics/SiteAnalytics";
 import { getTripNavItems } from "./lib/data/trips";
 
@@ -117,6 +119,8 @@ export default async function RootLayout({ children }) {
         <AppShell indiaTrips={indiaTrips} internationalTrips={internationalTrips}>
           {children}
         </AppShell>
+        <AttributionCapture />
+        <LeadClickTracker />
         <SiteAnalytics />
       </body>
     </html>

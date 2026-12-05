@@ -7,11 +7,18 @@ import { Suspense, useEffect } from "react";
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
 
-function trackPageView(url) {
+function shouldEnableDebugMode(searchParams) {
+  if (process.env.NODE_ENV === "development") return true;
+  return searchParams?.get("debug_mode") === "true";
+}
+
+function trackPageView(url, { debugMode = false } = {}) {
   if (typeof window === "undefined") return;
 
   if (GA_ID && typeof window.gtag === "function") {
-    window.gtag("config", GA_ID, { page_path: url });
+    const config = { page_path: url };
+    if (debugMode) config.debug_mode = true;
+    window.gtag("config", GA_ID, config);
   }
 
   if (META_PIXEL_ID && typeof window.fbq === "function") {
@@ -27,7 +34,7 @@ function AnalyticsPageViews() {
     if (!pathname) return;
     const query = searchParams?.toString();
     const url = query ? `${pathname}?${query}` : pathname;
-    trackPageView(url);
+    trackPageView(url, { debugMode: shouldEnableDebugMode(searchParams) });
   }, [pathname, searchParams]);
 
   return null;

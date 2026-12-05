@@ -302,10 +302,19 @@ model Enquiry {
   travelers     String   @default("")
   /// Form type: "short" | "contact"
   formType      String   @default("short")
+  /// Marketing attribution (first-touch, nullable for legacy rows)
+  source        String   @default("")
+  utmSource     String   @default("") @map("utm_source")
+  utmMedium     String   @default("") @map("utm_medium")
+  utmCampaign   String   @default("") @map("utm_campaign")
+  gclid         String   @default("")
+  referrer      String   @default("")
+  landingPage   String   @default("") @map("landing_page")
   read          Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([createdAt])
   @@index([read])
+  @@index([source])
 }

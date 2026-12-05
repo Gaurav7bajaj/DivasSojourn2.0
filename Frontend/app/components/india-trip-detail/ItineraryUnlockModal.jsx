@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Lock, X } from "lucide-react";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 import { notifyTravelerAuthChanged } from "../../lib/travelerAuthEvents";
 import { joinFullName } from "../../lib/travelerInitials";
 
@@ -120,6 +122,7 @@ export default function ItineraryUnlockModal({
           fullName: resolvedFullName,
           tripName: tripName || "",
           tripSlug: tripSlug || "",
+          ...getAttributionForEnquiry(),
         }),
       });
       const data = await response.json();
@@ -127,6 +130,10 @@ export default function ItineraryUnlockModal({
         setError(data.error || "Unable to verify OTP.");
         return;
       }
+      trackEvent(
+        "generate_lead",
+        leadEventParams("itinerary_unlock", tripSlug || ""),
+      );
       notifyTravelerAuthChanged({ traveler: data?.traveler });
       onUnlocked?.();
     } catch {

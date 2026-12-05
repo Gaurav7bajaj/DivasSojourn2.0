@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/data/prisma";
+import { parseEnquiryAttribution } from "@/app/lib/parseEnquiryAttribution";
 import { checkRateLimit, getClientIp } from "@/app/lib/rateLimit";
 import { sendEnquiryNotificationEmail } from "@/app/lib/sendEnquiryEmail";
 
@@ -26,11 +27,15 @@ export async function POST(request: Request) {
     const phoneRaw = String(body.phone || "").trim();
     const phone = phoneRaw.replace(/\D/g, "").slice(0, 15);
     const message = String(body.message || "").trim().slice(0, 4000);
-    const page = String(body.page || body.source || "").trim().slice(0, 200);
+    // Prefer explicit page label. Marketing channel uses attribution.source separately.
+    const page = String(body.page || body.pageLabel || "")
+      .trim()
+      .slice(0, 200);
     const interestedIn = String(body.interestedIn || "").trim().slice(0, 200);
     const travelDate = String(body.travelDate || "").trim().slice(0, 100);
     const travelers = String(body.travelers || "").trim().slice(0, 50);
     const formType = String(body.formType || "short").trim().slice(0, 32) || "short";
+    const attribution = parseEnquiryAttribution(body);
 
     if (name.length < 2) {
       return NextResponse.json({ error: "Please enter a valid name." }, { status: 400 });
@@ -65,6 +70,13 @@ export async function POST(request: Request) {
             : formType === "itinerary"
               ? "itinerary"
               : "short",
+        source: attribution.source,
+        utmSource: attribution.utmSource,
+        utmMedium: attribution.utmMedium,
+        utmCampaign: attribution.utmCampaign,
+        gclid: attribution.gclid,
+        referrer: attribution.referrer,
+        landingPage: attribution.landingPage,
       },
     });
 

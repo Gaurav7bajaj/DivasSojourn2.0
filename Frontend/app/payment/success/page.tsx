@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import PurchaseTracker from "@/app/components/analytics/PurchaseTracker";
 import { prisma } from "@/app/lib/data/prisma";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,18 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
     : null;
 
   const isSuccess = payment?.status === "SUCCESS";
+  const amountValue = payment ? Number(payment.amount) : 0;
 
   return (
     <main className="flex min-h-[70vh] items-center justify-center bg-[#0B0B0C] px-6 py-20">
+      {isSuccess && payment ? (
+        <PurchaseTracker
+          txnid={payment.txnid}
+          value={amountValue}
+          tripSlug={payment.booking?.tripSlug || ""}
+          tripTitle={payment.booking?.tripTitle || ""}
+        />
+      ) : null}
       <div className="w-full max-w-lg rounded-[24px] border border-white/[0.08] bg-[#141417] p-8 text-center md:p-10">
         <CheckCircle2
           className={`mx-auto h-14 w-14 ${isSuccess ? "text-[#D6AE3C]" : "text-[#8F897D]"}`}

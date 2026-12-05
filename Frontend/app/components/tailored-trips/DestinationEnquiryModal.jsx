@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
+import { leadEventParams, trackEvent } from "@/app/lib/analytics";
+import { getAttributionForEnquiry } from "@/app/lib/attribution";
 
 const WHEN_OPTIONS = [
   { value: "flexible", label: "I'm flexible" },
@@ -149,6 +151,7 @@ export default function DestinationEnquiryModal({ destination, onClose }) {
       values.travelers;
 
     try {
+      const attribution = getAttributionForEnquiry();
       const response = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -164,7 +167,7 @@ export default function DestinationEnquiryModal({ destination, onClose }) {
           travelDate: whenLabel,
           travelers: groupLabel,
           formType: "short",
-          source: "tailored-trips",
+          ...attribution,
         }),
       });
       const data = await response.json();
@@ -175,6 +178,8 @@ export default function DestinationEnquiryModal({ destination, onClose }) {
         }));
         return;
       }
+
+      trackEvent("generate_lead", leadEventParams("tailored_trips"));
 
       try {
         const formEntry = {
