@@ -62,7 +62,11 @@ export type BlogEditorial = {
   defaultTab?: string;
   personas?: BlogPersona[];
   defaultPersona?: string;
+  /** When true (and trip fields filled), show the cream “Upcoming group tour” sidebar card */
+  showTripCard?: boolean;
   trip?: BlogTripCard;
+  /** Like / save / share card — defaults to on when undefined */
+  showEngagementCard?: boolean;
 };
 
 export const blogEditorialBySlug: Record<string, BlogEditorial> = {
@@ -203,4 +207,76 @@ export const blogEditorialBySlug: Record<string, BlogEditorial> = {
 
 export function getBlogEditorial(slug: string): BlogEditorial | null {
   return blogEditorialBySlug[slug] || null;
+}
+
+export function parseBlogTripCard(value: unknown): BlogTripCard | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const t = value as Record<string, unknown>;
+  const name = String(t.name || "").trim();
+  const dates = String(t.dates || "").trim();
+  const duration = String(t.duration || "").trim();
+  const price = String(t.price || "").trim();
+  const seatsLeft = String(t.seatsLeft || "").trim();
+  const bookUrl = String(t.bookUrl || "").trim();
+  if (!name || !dates || !duration || !price || !bookUrl) return undefined;
+  return {
+    name,
+    dates,
+    duration,
+    price,
+    seatsLeft: seatsLeft || "Confirm with team",
+    bookUrl,
+    bookLabel: String(t.bookLabel || "").trim() || undefined,
+    badgeLine: String(t.badgeLine || "").trim() || undefined,
+  };
+}
+
+/** Parse CMS `Blog.editorial` JSON into a partial editorial overlay. */
+export function parseBlogEditorialJson(value: unknown): BlogEditorial | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const trip = parseBlogTripCard(raw.trip);
+  const showTripCard =
+    typeof raw.showTripCard === "boolean" ? raw.showTripCard : Boolean(trip);
+  const showEngagementCard =
+    typeof raw.showEngagementCard === "boolean" ? raw.showEngagementCard : undefined;
+
+  const out: BlogEditorial = {};
+  if (typeof showTripCard === "boolean") out.showTripCard = showTripCard;
+  if (trip) out.trip = trip;
+  if (typeof showEngagementCard === "boolean") out.showEngagementCard = showEngagementCard;
+
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Merge static slug overlays with CMS editorial.
+ * Admin trip card settings override the static map when present.
+ */
+export function resolveBlogEditorial(
+  slug: string,
+  fromDb?: BlogEditorial | null,
+): BlogEditorial | null {
+  const fromCode = getBlogEditorial(slug);
+  if (!fromCode && !fromDb) return null;
+
+  const merged: BlogEditorial = { ...(fromCode || {}), ...(fromDb || {}) };
+
+  if (fromDb?.trip) {
+    merged.trip = fromDb.trip;
+  }
+  if (typeof fromDb?.showTripCard === "boolean") {
+    merged.showTripCard = fromDb.showTripCard;
+  } else if (merged.trip && merged.showTripCard === undefined) {
+    merged.showTripCard = true;
+  }
+  if (typeof fromDb?.showEngagementCard === "boolean") {
+    merged.showEngagementCard = fromDb.showEngagementCard;
+  }
+
+  if (merged.showTripCard === false) {
+    delete merged.trip;
+  }
+
+  return merged;
 }

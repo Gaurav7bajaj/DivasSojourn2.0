@@ -1,7 +1,7 @@
 import { Fraunces, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import BlogPostView from "../../components/blogs/BlogPostView";
-import { getBlogEditorial } from "../../data/blogEditorial";
+import { resolveBlogEditorial } from "../../data/blogEditorial";
 import { getBlogBySlug, getPublishedBlogs } from "../../lib/data/blogs";
 import { toPublicBlogCard } from "../../lib/data/mappers";
 
@@ -66,7 +66,7 @@ export default async function BlogDetailPage({ params }) {
   }
 
   const blog = toPublicBlogCard(record);
-  const editorial = getBlogEditorial(blog.slug);
+  const editorial = resolveBlogEditorial(blog.slug, record.editorial);
   const related = (await getPublishedBlogs())
     .filter((item) => item.slug !== blog.slug)
     .slice(0, 3)

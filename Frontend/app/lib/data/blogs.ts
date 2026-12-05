@@ -5,10 +5,11 @@
  * API routes do not need to change when swapping SQLite ↔ Postgres.
  */
 
+import { parseBlogEditorialJson } from "../../data/blogEditorial";
 import { slugify } from "./mappers";
 import { prisma } from "./prisma";
-import type { Blog, BlogCreateInput, BlogUpdateInput } from "./types";
-import type { Blog as PrismaBlog, Prisma } from "@prisma/client";
+import type { Blog, BlogCreateInput, BlogEditorialFields, BlogUpdateInput } from "./types";
+import { Prisma, type Blog as PrismaBlog } from "@prisma/client";
 
 function parseCategories(value: Prisma.JsonValue | null): string[] | undefined {
   if (value == null) return undefined;
@@ -16,6 +17,11 @@ function parseCategories(value: Prisma.JsonValue | null): string[] | undefined {
     return value as string[];
   }
   return undefined;
+}
+
+function parseEditorial(value: Prisma.JsonValue | null): BlogEditorialFields | null | undefined {
+  if (value == null) return null;
+  return parseBlogEditorialJson(value) as BlogEditorialFields | null;
 }
 
 function toBlog(row: PrismaBlog): Blog {
@@ -35,6 +41,7 @@ function toBlog(row: PrismaBlog): Blog {
     destination: row.destination ?? undefined,
     readingTime: row.readingTime ?? undefined,
     featured: row.featured ?? undefined,
+    editorial: parseEditorial(row.editorial),
   };
 }
 
@@ -95,6 +102,10 @@ export async function createBlog(input: BlogCreateInput): Promise<Blog> {
       destination: input.destination,
       readingTime: input.readingTime,
       featured: input.featured,
+      editorial:
+        input.editorial === undefined || input.editorial === null
+          ? undefined
+          : (input.editorial as Prisma.InputJsonValue),
     },
   });
 
@@ -131,6 +142,12 @@ export async function updateBlog(id: string, input: BlogUpdateInput): Promise<Bl
       destination: input.destination,
       readingTime: input.readingTime,
       featured: input.featured,
+      editorial:
+        input.editorial === undefined
+          ? undefined
+          : input.editorial === null
+            ? Prisma.JsonNull
+            : (input.editorial as Prisma.InputJsonValue),
     },
   });
 

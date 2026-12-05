@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { editorialFromBlogFormData } from "@/app/lib/admin/parseBlogEditorialForm";
 import { getAdminSession } from "@/app/lib/admin/session";
 import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { createBlog, getBlogs } from "@/app/lib/data/blogs";
@@ -60,6 +61,17 @@ export async function POST(request: Request) {
       coverImageUrl = upload.url;
     }
 
+    const editorial = editorialFromBlogFormData(formData);
+    if (String(formData.get("showTripCard") || "") === "true" && !editorial.showTripCard) {
+      return NextResponse.json(
+        {
+          error:
+            "Upcoming tour card needs tour name, dates, duration, price, and book URL.",
+        },
+        { status: 400 },
+      );
+    }
+
     const blog = await createBlog({
       title,
       slug: slug || undefined,
@@ -73,6 +85,7 @@ export async function POST(request: Request) {
       destination,
       readingTime,
       featured,
+      editorial,
     });
 
     return NextResponse.json({ blog }, { status: 201 });

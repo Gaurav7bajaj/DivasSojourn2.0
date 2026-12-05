@@ -6,6 +6,23 @@
  * these types or the data-access function signatures.
  */
 
+export type BlogTripCardFields = {
+  name: string;
+  dates: string;
+  duration: string;
+  price: string;
+  seatsLeft: string;
+  bookUrl: string;
+  bookLabel?: string;
+};
+
+/** Stored on Blog.editorial (JSON) — admin-controlled sidebar bits */
+export type BlogEditorialFields = {
+  showTripCard?: boolean;
+  trip?: BlogTripCardFields;
+  showEngagementCard?: boolean;
+};
+
 export type Blog = {
   id: string;
   title: string;
@@ -23,6 +40,7 @@ export type Blog = {
   destination?: string;
   readingTime?: string;
   featured?: boolean;
+  editorial?: BlogEditorialFields | null;
 };
 
 export type BlogCreateInput = {
@@ -38,6 +56,7 @@ export type BlogCreateInput = {
   destination?: string;
   readingTime?: string;
   featured?: boolean;
+  editorial?: BlogEditorialFields | null;
 };
 
 export type BlogUpdateInput = Partial<BlogCreateInput>;
@@ -72,6 +91,7 @@ export type PublicBlogCard = {
   readingTime: string;
   featured?: boolean;
   content: string;
+  editorial?: BlogEditorialFields | null;
 };
 
 /** Shape expected by gallery / PhotoGallery */

@@ -114,7 +114,8 @@ export default function BlogPostView({
   const hasFeatures = Boolean(ed?.features?.length);
   const hasTabs = Boolean(ed?.tabs?.length);
   const hasPersonas = Boolean(ed?.personas?.length);
-  const hasTrip = Boolean(ed?.trip);
+  const hasTrip = Boolean(ed?.showTripCard !== false && ed?.trip);
+  const showEngagement = ed?.showEngagementCard !== false;
   const hasQuickFacts = Boolean(ed?.quickFacts?.length);
 
   const jumpLinks = useMemo(() => {
@@ -742,60 +743,62 @@ export default function BlogPostView({
               </div>
             ) : null}
 
-            <div className="blog-card-lift rounded-[24px] border border-[var(--bp-border)] bg-[var(--bp-card)] p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={toggleLike}
-                  className="focus-gold inline-flex items-center gap-2 rounded-full border border-[var(--bp-border-strong)] px-3.5 py-2 text-[13px] font-semibold text-[var(--bp-text)] transition hover:border-[var(--bp-gold)]"
-                  aria-pressed={liked}
-                  aria-label={liked ? "Unlike this post" : "Like this post"}
-                >
-                  <span aria-hidden="true">{liked ? "♥" : "♡"}</span>
-                  {likes}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleSave}
-                  className={`focus-gold inline-flex items-center rounded-full px-3.5 py-2 text-[13px] font-semibold transition ${
-                    saved
-                      ? "bg-[var(--bp-gold)] text-[var(--bp-ink)]"
-                      : "border border-[var(--bp-border-strong)] text-[var(--bp-text)] hover:border-[var(--bp-gold)]"
-                  }`}
-                  aria-pressed={saved}
-                >
-                  {saved ? "Saved" : "Save for later"}
-                </button>
+            {showEngagement ? (
+              <div className="blog-card-lift rounded-[24px] border border-[var(--bp-border)] bg-[var(--bp-card)] p-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={toggleLike}
+                    className="focus-gold inline-flex items-center gap-2 rounded-full border border-[var(--bp-border-strong)] px-3.5 py-2 text-[13px] font-semibold text-[var(--bp-text)] transition hover:border-[var(--bp-gold)]"
+                    aria-pressed={liked}
+                    aria-label={liked ? "Unlike this post" : "Like this post"}
+                  >
+                    <span aria-hidden="true">{liked ? "♥" : "♡"}</span>
+                    {likes}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleSave}
+                    className={`focus-gold inline-flex items-center rounded-full px-3.5 py-2 text-[13px] font-semibold transition ${
+                      saved
+                        ? "bg-[var(--bp-gold)] text-[var(--bp-ink)]"
+                        : "border border-[var(--bp-border-strong)] text-[var(--bp-text)] hover:border-[var(--bp-gold)]"
+                    }`}
+                    aria-pressed={saved}
+                  >
+                    {saved ? "Saved" : "Save for later"}
+                  </button>
+                </div>
+                <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--bp-muted)]">
+                  Share on
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <a
+                    href={waShare}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
+                  >
+                    WhatsApp
+                  </a>
+                  <a
+                    href={fbShare}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
+                  >
+                    Facebook
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
+                  >
+                    {copied ? "Copied!" : "Copy link"}
+                  </button>
+                </div>
               </div>
-              <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--bp-muted)]">
-                Share on
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <a
-                  href={waShare}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
-                >
-                  WhatsApp
-                </a>
-                <a
-                  href={fbShare}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
-                >
-                  Facebook
-                </a>
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="focus-gold rounded-full border border-[var(--bp-border-strong)] px-3 py-1.5 text-[12px] font-semibold text-[var(--bp-body)] transition hover:border-[var(--bp-gold)] hover:text-[var(--bp-gold)]"
-                >
-                  {copied ? "Copied!" : "Copy link"}
-                </button>
-              </div>
-            </div>
+            ) : null}
           </aside>
         </section>
       </article>

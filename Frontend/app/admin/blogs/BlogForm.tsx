@@ -10,12 +10,47 @@ import BlogRichTextEditor from "./BlogRichTextEditor";
 
 const MAX_COVER_BYTES = 4 * 1024 * 1024;
 
+export type BlogFormTripOption = {
+  id: string;
+  title: string;
+  shortName: string;
+  slug: string;
+  destination: "India" | "International";
+  dates: string;
+  startDate: string;
+  endDate: string;
+  nights: number;
+  days: number;
+  price: number;
+  earlyBirdPrice?: number;
+};
+
 type BlogFormProps = {
   mode: "create" | "edit";
   initial?: Blog | null;
+  trips?: BlogFormTripOption[];
 };
 
-export default function BlogForm({ mode, initial }: BlogFormProps) {
+function publicTripPath(destination: string, slug: string) {
+  return destination === "India" ? `/india-trips/${slug}` : `/international-trips/${slug}`;
+}
+
+function formatTripPrice(trip: BlogFormTripOption) {
+  const amount = trip.earlyBirdPrice ?? trip.price;
+  if (!amount) return "";
+  return `From ₹${amount.toLocaleString("en-IN")}`;
+}
+
+function formatTripDuration(trip: BlogFormTripOption) {
+  if (trip.nights || trip.days) {
+    const nights = trip.nights || Math.max(0, (trip.days || 1) - 1);
+    const days = trip.days || nights + 1;
+    return `${nights} Nights / ${days} Days`;
+  }
+  return "";
+}
+
+export default function BlogForm({ mode, initial, trips = [] }: BlogFormProps) {
   const router = useRouter();
   const coverInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initial?.title || "");
@@ -32,6 +67,21 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
   const [coverImageUrl, setCoverImageUrl] = useState(initial?.coverImageUrl || "");
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [removeCoverImage, setRemoveCoverImage] = useState(false);
+  const [showTripCard, setShowTripCard] = useState(
+    Boolean(initial?.editorial?.showTripCard && initial?.editorial?.trip),
+  );
+  const [tripName, setTripName] = useState(initial?.editorial?.trip?.name || "");
+  const [tripDates, setTripDates] = useState(initial?.editorial?.trip?.dates || "");
+  const [tripDuration, setTripDuration] = useState(initial?.editorial?.trip?.duration || "");
+  const [tripPrice, setTripPrice] = useState(initial?.editorial?.trip?.price || "");
+  const [tripSeatsLeft, setTripSeatsLeft] = useState(initial?.editorial?.trip?.seatsLeft || "");
+  const [tripBookUrl, setTripBookUrl] = useState(initial?.editorial?.trip?.bookUrl || "");
+  const [tripBookLabel, setTripBookLabel] = useState(
+    initial?.editorial?.trip?.bookLabel || "Book this trip",
+  );
+  const [showEngagementCard, setShowEngagementCard] = useState(
+    initial?.editorial?.showEngagementCard !== false,
+  );
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,6 +90,38 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
   // (calling setState synchronously inside an effect is flagged by
   // react-hooks/set-state-in-effect and fails `next build`'s lint step).
   const displaySlug = slugTouched ? slug : slugify(title);
+
+  const sortedTrips = useMemo(() => {
+    return [...trips].sort((a, b) => {
+      const dest = a.destination.localeCompare(b.destination);
+      if (dest !== 0) return dest;
+      return (a.shortName || a.title).localeCompare(b.shortName || b.title);
+    });
+  }, [trips]);
+
+  const selectedTripId = useMemo(() => {
+    if (!tripBookUrl) return "";
+    const match = sortedTrips.find(
+      (trip) => publicTripPath(trip.destination, trip.slug) === tripBookUrl,
+    );
+    return match?.id || "";
+  }, [sortedTrips, tripBookUrl]);
+
+  const onTripSelected = (tripId: string) => {
+    if (!tripId) {
+      setTripBookUrl("");
+      return;
+    }
+    const trip = sortedTrips.find((item) => item.id === tripId);
+    if (!trip) return;
+    setTripBookUrl(publicTripPath(trip.destination, trip.slug));
+    setTripName(trip.shortName || trip.title);
+    if (trip.dates) setTripDates(trip.dates);
+    const duration = formatTripDuration(trip);
+    if (duration) setTripDuration(duration);
+    const price = formatTripPrice(trip);
+    if (price) setTripPrice(price);
+  };
 
   const previewUrl = useMemo(() => {
     if (coverFile) return URL.createObjectURL(coverFile);
@@ -126,6 +208,16 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
       if (coverFile) {
         formData.set("coverImage", coverFile);
       }
+
+      formData.set("showTripCard", String(showTripCard));
+      formData.set("tripName", tripName);
+      formData.set("tripDates", tripDates);
+      formData.set("tripDuration", tripDuration);
+      formData.set("tripPrice", tripPrice);
+      formData.set("tripSeatsLeft", tripSeatsLeft);
+      formData.set("tripBookUrl", tripBookUrl);
+      formData.set("tripBookLabel", tripBookLabel);
+      formData.set("showEngagementCard", String(showEngagementCard));
 
       const response = await fetch(
         mode === "create" ? "/api/admin/blogs" : `/api/admin/blogs/${initial?.id}`,
@@ -320,6 +412,135 @@ export default function BlogForm({ mode, initial }: BlogFormProps) {
           Featured
         </label>
       </div>
+
+      <section className="space-y-4 rounded-2xl border border-black/10 bg-[#FAFAFA] p-5">
+        <div>
+          <h2 className="text-lg font-black text-[#111111]">Post sidebar</h2>
+          <p className="mt-1 text-xs font-normal text-black/50">
+            Optional cards on the public blog page. Turn on the upcoming tour card to promote a trip
+            beside the article (like Sri Lanka Soul).
+          </p>
+        </div>
+
+        <label className="inline-flex items-start gap-2 text-sm font-bold">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={showTripCard}
+            onChange={(event) => setShowTripCard(event.target.checked)}
+          />
+          <span>
+            Show upcoming group tour card
+            <span className="mt-0.5 block text-xs font-normal text-black/50">
+              Cream booking card with dates, price, Book CTA and WhatsApp.
+            </span>
+          </span>
+        </label>
+
+        {showTripCard ? (
+          <div className="grid gap-4 rounded-xl border border-black/10 bg-white p-4 sm:grid-cols-2">
+            <label className="block text-sm font-bold sm:col-span-2">
+              Tour name*
+              <input
+                value={tripName}
+                onChange={(event) => setTripName(event.target.value)}
+                placeholder="Sri Lanka Soul"
+                required={showTripCard}
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+            <label className="block text-sm font-bold">
+              Dates*
+              <input
+                value={tripDates}
+                onChange={(event) => setTripDates(event.target.value)}
+                placeholder="12 – 17 January 2027"
+                required={showTripCard}
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+            <label className="block text-sm font-bold">
+              Duration*
+              <input
+                value={tripDuration}
+                onChange={(event) => setTripDuration(event.target.value)}
+                placeholder="5 Nights / 6 Days"
+                required={showTripCard}
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+            <label className="block text-sm font-bold">
+              From price*
+              <input
+                value={tripPrice}
+                onChange={(event) => setTripPrice(event.target.value)}
+                placeholder="From ₹1,13,000"
+                required={showTripCard}
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+            <label className="block text-sm font-bold">
+              Seats left note
+              <input
+                value={tripSeatsLeft}
+                onChange={(event) => setTripSeatsLeft(event.target.value)}
+                placeholder="3 early-bird slots (confirm before booking)"
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+            <label className="block text-sm font-bold sm:col-span-2">
+              Linked trip*
+              <select
+                value={selectedTripId}
+                onChange={(event) => onTripSelected(event.target.value)}
+                required={showTripCard}
+                className="mt-2 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              >
+                <option value="">Select a trip…</option>
+                {sortedTrips.map((trip) => (
+                  <option key={trip.id} value={trip.id}>
+                    {trip.destination}: {trip.shortName || trip.title}
+                    {trip.dates ? ` (${trip.dates})` : ""}
+                  </option>
+                ))}
+              </select>
+              {tripBookUrl ? (
+                <span className="mt-1.5 block text-xs font-normal text-black/45">
+                  Links to <span className="font-semibold text-black/60">{tripBookUrl}</span>
+                </span>
+              ) : (
+                <span className="mt-1.5 block text-xs font-normal text-black/45">
+                  Choosing a trip fills the book link (and suggests name / dates / price).
+                </span>
+              )}
+            </label>
+            <label className="block text-sm font-bold sm:col-span-2">
+              Book button label
+              <input
+                value={tripBookLabel}
+                onChange={(event) => setTripBookLabel(event.target.value)}
+                placeholder="Book January 2027"
+                className="mt-2 w-full rounded-xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-[#0F9B9B]"
+              />
+            </label>
+          </div>
+        ) : null}
+
+        <label className="inline-flex items-start gap-2 text-sm font-bold">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={showEngagementCard}
+            onChange={(event) => setShowEngagementCard(event.target.checked)}
+          />
+          <span>
+            Show like / save / share card
+            <span className="mt-0.5 block text-xs font-normal text-black/50">
+              Heart counter, save for later, and WhatsApp / Facebook / copy link.
+            </span>
+          </span>
+        </label>
+      </section>
 
       {error ? <p className="text-sm font-semibold text-red-600">{error}</p> : null}
       {status ? <p className="text-sm font-semibold text-[#0F9B9B]">{status}</p> : null}

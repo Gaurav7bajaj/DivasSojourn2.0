@@ -26,6 +26,8 @@ model Blog {
   destination   String?
   readingTime   String?
   featured      Boolean?
+  /// Optional public sidebar/editorial extras (trip card, engagement toggles, etc.)
+  editorial     Json?
 }
 
 /// Server-side OTP storage. Replaces the old in-memory Map so codes survive

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { editorialFromBlogFormData } from "@/app/lib/admin/parseBlogEditorialForm";
 import { getAdminSession } from "@/app/lib/admin/session";
 import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { deleteBlog, getBlogById, updateBlog } from "@/app/lib/data/blogs";
@@ -68,6 +69,17 @@ export async function PUT(request: Request, context: RouteContext) {
       coverImageUrl = String(formData.get("coverImageUrl") || "").trim();
     }
 
+    const editorial = editorialFromBlogFormData(formData);
+    if (String(formData.get("showTripCard") || "") === "true" && !editorial.showTripCard) {
+      return NextResponse.json(
+        {
+          error:
+            "Upcoming tour card needs tour name, dates, duration, price, and book URL.",
+        },
+        { status: 400 },
+      );
+    }
+
     const blog = await updateBlog(id, {
       title,
       slug: slug || undefined,
@@ -81,6 +93,7 @@ export async function PUT(request: Request, context: RouteContext) {
       destination,
       readingTime,
       featured,
+      editorial,
     });
 
     return NextResponse.json({ blog });

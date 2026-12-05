@@ -64,6 +64,7 @@ export function toPublicBlogCard(blog: Blog): PublicBlogCard {
     readingTime: blog.readingTime || "5 min",
     featured: blog.featured,
     content: blog.content,
+    editorial: blog.editorial ?? null,
   };
 }
 
