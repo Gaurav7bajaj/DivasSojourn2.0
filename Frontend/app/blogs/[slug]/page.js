@@ -1,13 +1,28 @@
-import Image from "next/image";
-import Link from "next/link";
+import { Fraunces, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
-import BlogContent from "../../components/blogs/BlogContent";
+import BlogPostView from "../../components/blogs/BlogPostView";
+import { getBlogEditorial } from "../../data/blogEditorial";
 import { getBlogBySlug, getPublishedBlogs } from "../../lib/data/blogs";
 import { toPublicBlogCard } from "../../lib/data/mappers";
 
 export const revalidate = 3600;
 
 const pageBaseUrl = "https://divassojourn.com/blogs";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -51,6 +66,7 @@ export default async function BlogDetailPage({ params }) {
   }
 
   const blog = toPublicBlogCard(record);
+  const editorial = getBlogEditorial(blog.slug);
   const related = (await getPublishedBlogs())
     .filter((item) => item.slug !== blog.slug)
     .slice(0, 3)
@@ -71,71 +87,17 @@ export default async function BlogDetailPage({ params }) {
   };
 
   return (
-    <main className="bg-[#1A1A1A] text-white">
+    <main className="bg-[#0E0D0C] text-[#F4EFE6]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <article>
-        <section className="relative flex min-h-[460px] items-end overflow-hidden bg-[#0F0F12] px-4 py-14">
-          {blog.image ? (
-            <Image
-              src={blog.image}
-              alt={blog.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-          ) : (
-            <div
-              className="absolute inset-0 bg-[linear-gradient(145deg,#1a1814_0%,#0F0F12_45%,#141210_100%)]"
-              aria-hidden="true"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20" />
-          <div className="relative z-10 mx-auto max-w-5xl">
-            <span className="rounded-full bg-[#D4AF37] px-4 py-2 text-xs font-black uppercase tracking-wide text-[#0F0F0F]">
-              {blog.category}
-            </span>
-            <h1 className="mt-5 text-4xl font-black leading-tight md:text-6xl">{blog.title}</h1>
-            <p className="mt-4 text-sm font-semibold text-white/75">
-              By {blog.author} | {blog.date} | {blog.readingTime} read
-            </p>
-          </div>
-        </section>
-
-        <section className="px-4 py-14">
-          <div className="mx-auto max-w-4xl rounded-3xl border border-[#D4AF37]/25 bg-[#0F0F0F] p-6 shadow-2xl md:p-10">
-            <p className="text-lg leading-9 text-white/85">{blog.excerpt}</p>
-            <BlogContent
-              content={blog.content}
-              className="mt-6 text-base leading-8 text-white/75"
-            />
-            <Link
-              href="/blogs"
-              className="mt-8 inline-flex rounded-full bg-[#D4AF37] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#0F0F0F] transition hover:bg-[#E8C547]"
-            >
-              Back to Blogs
-            </Link>
-          </div>
-
-          {related.length > 0 ? (
-            <div className="mx-auto mt-12 max-w-4xl">
-              <h2 className="text-2xl font-black">More stories</h2>
-              <ul className="mt-4 space-y-3">
-                {related.map((item) => (
-                  <li key={item.slug}>
-                    <Link href={`/blogs/${item.slug}`} className="font-semibold text-[#D4AF37] hover:underline">
-                      {item.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </section>
-      </article>
+      <BlogPostView
+        blog={blog}
+        editorial={editorial}
+        related={related}
+        fontClassName={`${fraunces.variable} ${inter.variable}`}
+      />
     </main>
   );
 }
