@@ -34,7 +34,7 @@ export default function TripMomentsGallery({ trip }) {
           href={galleryHref}
           className="inline-flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-[14px] font-bold text-[#FBF8F1] transition hover:text-[#E3BC4A]"
         >
-          View all photos
+          View gallery
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
