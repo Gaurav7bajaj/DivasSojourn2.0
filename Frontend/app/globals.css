@@ -39,6 +39,8 @@ body {
   max-width: 100%;
   overflow-x: hidden;
   position: relative;
+  /* min-width: 0 lets flex/grid children shrink instead of blowing out width */
+  min-width: 0;
 }
 
 @supports (overflow: clip) {

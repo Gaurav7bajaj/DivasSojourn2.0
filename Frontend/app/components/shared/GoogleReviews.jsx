@@ -226,27 +226,35 @@ export default function GoogleReviews({
           width: 100%;
           max-width: 100%;
           overflow: hidden;
+          isolation: isolate;
           mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
         }
         /*
-          Absolute track + inline-size containment keeps the ~6000px marquee
-          from expanding Android's layout viewport (which makes the whole site
-          look like a shrunk desktop page).
+          Absolute track must NOT contribute to document overflow on Android
+          Chrome (that expands the layout viewport → shrunk “desktop” site).
+          position:relative + overflow:hidden is required; contain:inline-size
+          alone stopped creating an abspos containing block in Chrome 129+.
         */
         .google-reviews-row {
           position: relative;
           width: 100%;
           max-width: 100%;
           overflow: hidden;
-          contain: inline-size paint;
+          contain: paint;
+          isolation: isolate;
         }
         .google-reviews-sizer {
           display: flex;
           width: 100%;
+          max-width: 100%;
           padding-inline: 1.25rem;
           visibility: hidden;
           pointer-events: none;
+          overflow: hidden;
+        }
+        .google-reviews-sizer .google-review-card {
+          max-width: min(290px, 100%);
         }
         .google-reviews-track {
           position: absolute;

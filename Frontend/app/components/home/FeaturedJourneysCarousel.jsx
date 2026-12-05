@@ -87,7 +87,7 @@ export default function FeaturedJourneysCarousel({
 
       <div
         ref={scrollerRef}
-        className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-10 flex max-w-full snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {trips.length === 0 ? (
           <p className="font-[family-name:var(--font-dm-sans)] text-[15px] text-[#C9C3B6]">

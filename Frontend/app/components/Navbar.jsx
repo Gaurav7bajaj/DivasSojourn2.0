@@ -110,7 +110,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
 
   return (
     <header
-      className="sticky top-0 z-50 w-full overflow-visible border-b border-white/10 bg-[#000000] text-white shadow-xl"
+      className="sticky top-0 z-50 w-full max-w-[100vw] overflow-x-clip overflow-y-visible border-b border-white/10 bg-[#000000] text-white shadow-xl"
       style={{ backgroundColor: "#000000" }}
     >
       <nav

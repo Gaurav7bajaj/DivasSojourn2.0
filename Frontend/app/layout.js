@@ -31,6 +31,12 @@ const getCachedTripNav = unstable_cache(
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  /**
+   * Android Chrome sizes the layout viewport to fit document bounds unless
+   * minimum-scale is set — a wide child (reviews marquee, carousels) then
+   * makes media queries match desktop and the whole site looks shrunk.
+   */
+  minimumScale: 1,
   viewportFit: "cover",
 };
 
