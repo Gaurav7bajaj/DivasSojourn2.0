@@ -1,5 +1,62 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import redirects from "./redirects.json";
+import gone from "./gone.json";
+
+/* ------------------------------------------------------------------ */
+/* Old WordPress URL redirects (SEO migration, Nov 2026)               */
+/* ------------------------------------------------------------------ */
+
+// "/old-path" -> "/new-path". Keys are lowercase, decoded, no trailing slash.
+const OLD_URL_REDIRECTS = redirects as Record<string, string>;
+// Old theme/junk URLs that should return 410 Gone.
+const GONE_PATHS = new Set(gone as string[]);
+
+/**
+ * Handles old WordPress URLs. Returns a response if the request was handled,
+ * or null to let the request continue.
+ * Runs only for public (non-admin, non-API) paths.
+ */
+function handleOldUrls(request: NextRequest): NextResponse | null {
+  const url = request.nextUrl;
+
+  // Old WordPress links like /?post_type=tour&p=11761
+  if (url.pathname === "/" && url.searchParams.get("post_type") === "tour") {
+    return NextResponse.redirect(new URL("/upcoming-trips", request.url), 308);
+  }
+
+  let decoded = url.pathname;
+  try {
+    decoded = decodeURIComponent(decoded); // old slugs contain ₹
+  } catch {
+    // keep the raw path if it can't be decoded
+  }
+  const key = (decoded.replace(/\/+$/, "") || "/").toLowerCase();
+
+  const target = OLD_URL_REDIRECTS[key];
+  if (target) {
+    // One permanent redirect, straight to the final page (no chains).
+    return NextResponse.redirect(new URL(target, request.url), 308);
+  }
+
+  if (GONE_PATHS.has(key)) {
+    return new NextResponse("This page no longer exists.", { status: 410 });
+  }
+
+  // Strip trailing slashes ourselves (next.config has skipTrailingSlashRedirect: true),
+  // so old URLs like /tour/goa/ redirect in a single hop.
+  if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+    const clean = url.clone();
+    clean.pathname = url.pathname.replace(/\/+$/, "");
+    return NextResponse.redirect(clean, 308);
+  }
+
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin auth (unchanged)                                              */
+/* ------------------------------------------------------------------ */
 
 const ADMIN_COOKIE_NAME = "divasAdminSession";
 /** Keep in sync with SESSION_MAX_AGE_SECONDS in app/lib/admin/session.ts */
@@ -178,12 +235,34 @@ async function handleAdminAuth(request: NextRequest) {
   return NextResponse.next();
 }
 
+/* ------------------------------------------------------------------ */
+/* Entry point                                                         */
+/* ------------------------------------------------------------------ */
+
 export default async function middleware(request: NextRequest) {
-  return handleAdminAuth(request);
+  const { pathname } = request.nextUrl;
+
+  // Admin pages and admin API: exactly the same behaviour as before.
+  if (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/api/admin")
+  ) {
+    return handleAdminAuth(request);
+  }
+
+  // Everything else that reaches here is a public page: check old WordPress URLs.
+  return handleOldUrls(request) ?? NextResponse.next();
 }
 
 export const config = {
-  // Admin-only. Public Easebuzz callback/webhook live under /api/payments/*
-  // and are intentionally NOT matched here (Easebuzz POSTs without admin cookies).
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: [
+    // Admin-only. Public Easebuzz callback/webhook live under /api/payments/*
+    // and are intentionally NOT matched (Easebuzz POSTs without admin cookies).
+    "/admin/:path*",
+    "/api/admin/:path*",
+    // Public pages, for old-URL redirects. Excludes all /api routes, admin,
+    // Next.js internals and static files.
+    "/((?!api/|admin|_next/|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|css|js|map|txt|xml|woff2?|ttf|pdf|mp4)$).*)",
+  ],
 };

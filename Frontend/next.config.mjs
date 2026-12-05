@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // WordPress migration: middleware handles trailing-slash redirects in one hop.
+  skipTrailingSlashRedirect: true,
   images: {
     remotePatterns: [
       {
