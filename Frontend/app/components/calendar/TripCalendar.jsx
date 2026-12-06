@@ -92,6 +92,11 @@ function durationLabel(trip) {
   return trip.duration || "";
 }
 
+function withSoldOutLabel(name, soldOut) {
+  if (!name) return name;
+  return soldOut ? `${name} (Sold Out)` : name;
+}
+
 function displayPrice(trip) {
   const slots = Math.max(0, Number(trip.earlyBirdSlots ?? 3) || 0);
   const used = Math.max(0, Number(trip.earlyBirdSlotsUsed ?? 0) || 0);
@@ -288,7 +293,7 @@ function TripCard({ trip, selected, onSelect, cardRef }) {
           ) : null}
         </p>
         <h4 className="line-clamp-2 font-[family-name:var(--font-dm-sans)] text-[16px] font-bold leading-snug text-[#FBF8F1]">
-          {trip.title}
+          {withSoldOutLabel(trip.title, trip.soldOut)}
         </h4>
         <p className="line-clamp-2 font-[family-name:var(--font-dm-sans)] text-[13px] text-[#C9C3B6]">
           {shortDateFmt.format(new Date(`${trip.startDate}T00:00:00`))} –{" "}
@@ -333,7 +338,6 @@ export default function TripCalendar({ trips = [] }) {
     filterType: urlType,
   });
   const [selectedTripId, setSelectedTripId] = useState(null);
-  const [mobileDay, setMobileDay] = useState(null);
   const [overflowPopover, setOverflowPopover] = useState(null);
   const [focusCellIndex, setFocusCellIndex] = useState(null);
   const cardRefs = useRef({});
@@ -426,28 +430,6 @@ export default function TripCalendar({ trips = [] }) {
     [tripsInMonth, weeks, monthStart, monthEnd],
   );
 
-  const tripsByDate = useMemo(() => {
-    const map = {};
-    tripsInMonth.forEach((trip) => {
-      const start = trip.startDate < monthStart ? monthStart : trip.startDate;
-      const end = trip.endDate > monthEnd ? monthEnd : trip.endDate;
-      const cursor = new Date(`${start}T00:00:00`);
-      const last = new Date(`${end}T00:00:00`);
-      while (cursor <= last) {
-        const key = `${cursor.getFullYear()}-${pad2(cursor.getMonth() + 1)}-${pad2(cursor.getDate())}`;
-        if (!map[key]) map[key] = [];
-        map[key].push(trip);
-        cursor.setDate(cursor.getDate() + 1);
-      }
-    });
-    return map;
-  }, [tripsInMonth, monthStart, monthEnd]);
-
-  const mobileList = useMemo(() => {
-    if (!mobileDay) return departingTripsInMonth;
-    return (tripsByDate[mobileDay] || []).slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
-  }, [mobileDay, departingTripsInMonth, tripsByDate]);
-
   const clearSelection = useCallback(() => {
     setSelectedTripId(null);
   }, []);
@@ -457,7 +439,6 @@ export default function TripCalendar({ trips = [] }) {
   const [uiState, setUiState] = useState({
     filterKey: uiFilterKey,
     selectedTripId: null,
-    mobileDay: null,
     overflowPopover: null,
   });
 
@@ -466,11 +447,9 @@ export default function TripCalendar({ trips = [] }) {
     setUiState({
       filterKey: uiFilterKey,
       selectedTripId: null,
-      mobileDay: null,
       overflowPopover: null,
     });
     setSelectedTripId(null);
-    setMobileDay(null);
     setOverflowPopover(null);
   }
 
@@ -497,7 +476,6 @@ export default function TripCalendar({ trips = [] }) {
       if (event.key === "Escape") {
         clearSelection();
         setOverflowPopover(null);
-        setMobileDay(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -565,7 +543,7 @@ export default function TripCalendar({ trips = [] }) {
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          <div className="ml-1 hidden items-center gap-4 sm:flex">
+          <div className="ml-1 flex items-center gap-4">
             <span className="inline-flex items-center gap-2 font-[family-name:var(--font-dm-sans)] text-[13px] text-[#C9C3B6]">
               <span className="h-2.5 w-2.5 rounded-[2px] bg-[#D6AE3C]" aria-hidden="true" />
               India
@@ -606,8 +584,8 @@ export default function TripCalendar({ trips = [] }) {
 
       {/* Layout */}
       <div className="flex flex-col items-start gap-7 px-5 py-7 pb-20 md:px-12 lg:flex-row xl:px-24">
-        {/* Desktop month grid */}
-        <div className="hidden min-w-0 flex-1 md:block">
+        {/* Month grid — same trip-name bars on every screen size */}
+        <div className="min-w-0 w-full flex-1">
           <div
             ref={gridRef}
             role="grid"
@@ -623,7 +601,7 @@ export default function TripCalendar({ trips = [] }) {
                 <div
                   key={day}
                   role="columnheader"
-                  className="flex items-center justify-center font-[family-name:var(--font-dm-sans)] text-[12px] font-bold uppercase tracking-[0.14em] text-[#C9C3B6]"
+                  className="flex items-center justify-center font-[family-name:var(--font-dm-sans)] text-[10px] font-bold uppercase tracking-[0.06em] text-[#C9C3B6] md:text-[12px] md:tracking-[0.14em]"
                 >
                   {day}
                 </div>
@@ -634,7 +612,7 @@ export default function TripCalendar({ trips = [] }) {
               <div
                 key={`week-${weekIndex}`}
                 role="row"
-                className="relative h-[128px] border-t border-white/[0.07]"
+                className="relative h-[112px] border-t border-white/[0.07] md:h-[128px]"
               >
                 {/* Day cells */}
                 <div className="absolute inset-0 grid grid-cols-7">
@@ -654,7 +632,7 @@ export default function TripCalendar({ trips = [] }) {
                         }`}
                       >
                         <span
-                          className={`absolute right-2 top-2 flex h-7 w-7 items-center justify-center font-[family-name:var(--font-dm-sans)] text-[14px] font-semibold ${
+                          className={`absolute right-1 top-1 flex h-6 w-6 items-center justify-center font-[family-name:var(--font-dm-sans)] text-[12px] font-semibold md:right-2 md:top-2 md:h-7 md:w-7 md:text-[14px] ${
                             isToday
                               ? "rounded-full bg-[#D6AE3C] text-[#1A1405]"
                               : cell.isCurrentMonth
@@ -688,14 +666,17 @@ export default function TripCalendar({ trips = [] }) {
 
                 {/* Bars layer */}
                 <div
-                  className="pointer-events-none absolute inset-x-0 top-11 bottom-0 grid grid-cols-7 gap-y-1.5 px-0"
-                  style={{ gridAutoRows: "30px", alignContent: "start" }}
+                  className="pointer-events-none absolute inset-x-0 top-8 bottom-0 grid grid-cols-7 gap-y-1 px-0 [align-content:start] [grid-auto-rows:22px] md:top-11 md:gap-y-1.5 md:[grid-auto-rows:30px]"
                 >
                   {layout.segments.map((seg) => {
                     const isIndia = seg.trip.type === "India";
                     const isSelected = selectedTripId === seg.trip.id;
                     const faded = selectedTripId && !isSelected;
-                    const label = `${seg.trip.title}, ${shortDateFmt.format(new Date(`${seg.trip.startDate}T00:00:00`))}–${shortDateFmt.format(new Date(`${seg.trip.endDate}T00:00:00`))}`;
+                    const barName = withSoldOutLabel(
+                      seg.trip.shortName || seg.trip.title,
+                      seg.trip.soldOut,
+                    );
+                    const label = `${barName}, ${shortDateFmt.format(new Date(`${seg.trip.startDate}T00:00:00`))}–${shortDateFmt.format(new Date(`${seg.trip.endDate}T00:00:00`))}`;
 
                     let bg = isIndia ? "rgba(214,174,60,.16)" : "rgba(110,168,224,.16)";
                     let border = isIndia ? "rgba(214,174,60,.45)" : "rgba(110,168,224,.45)";
@@ -719,7 +700,7 @@ export default function TripCalendar({ trips = [] }) {
                         type="button"
                         aria-label={label}
                         onClick={() => selectTrip(seg.trip.id)}
-                        className="pointer-events-auto z-[2] flex h-[30px] items-center overflow-hidden border px-2.5 text-left font-[family-name:var(--font-dm-sans)] text-[12px] font-bold transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D6AE3C]"
+                        className="pointer-events-auto z-[2] flex h-[22px] items-center overflow-hidden border px-1 text-left font-[family-name:var(--font-dm-sans)] text-[10px] font-bold leading-none transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D6AE3C] md:h-[30px] md:px-2.5 md:text-[12px]"
                         style={{
                           gridColumn: `${seg.startCol} / span ${seg.span}`,
                           gridRow: seg.lane,
@@ -732,7 +713,7 @@ export default function TripCalendar({ trips = [] }) {
                           opacity: faded ? 0.45 : 1,
                         }}
                       >
-                        <span className="truncate">{seg.trip.shortName || seg.trip.title}</span>
+                        <span className="truncate">{barName}</span>
                       </button>
                     );
                   })}
@@ -742,99 +723,19 @@ export default function TripCalendar({ trips = [] }) {
                         </div>
                     </div>
 
-        {/* Mobile compact month */}
-        <div className="w-full md:hidden">
-          <div className="mb-3 flex items-center gap-4">
-            <span className="inline-flex items-center gap-2 font-[family-name:var(--font-dm-sans)] text-[13px] text-[#C9C3B6]">
-              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#D6AE3C]" aria-hidden="true" />
-              India
-            </span>
-            <span className="inline-flex items-center gap-2 font-[family-name:var(--font-dm-sans)] text-[13px] text-[#C9C3B6]">
-              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#6EA8E0]" aria-hidden="true" />
-              International
-            </span>
-          </div>
-          <div className="rounded-[20px] border border-white/8 bg-[#141417] p-3">
-            <div className="mb-2 grid grid-cols-7 text-center font-[family-name:var(--font-dm-sans)] text-[11px] font-bold uppercase tracking-[0.12em] text-[#C9C3B6]">
-              {WEEKDAYS.map((d) => (
-                <div key={d} className="py-2">
-                  {d.slice(0, 1)}
-                </div>
-                        ))}
-                      </div>
-            <div className="grid grid-cols-7 gap-1">
-              {calendarCells.map((cell) => {
-                const dayTrips = cell.isCurrentMonth ? tripsByDate[cell.dateString] || [] : [];
-                const hasIndia = dayTrips.some((t) => t.type === "India");
-                const hasIntl = dayTrips.some((t) => t.type === "International");
-                const active = mobileDay === cell.dateString;
-                const isToday = cell.dateString === todayStr;
-                return (
-                  <button
-                    key={cell.dateString}
-                    type="button"
-                    disabled={!cell.isCurrentMonth}
-                    onClick={() => {
-                      if (!cell.isCurrentMonth) return;
-                      setMobileDay((current) =>
-                        current === cell.dateString ? null : cell.dateString,
-                      );
-                    }}
-                    className={`flex min-h-11 flex-col items-center justify-center rounded-xl py-1.5 font-[family-name:var(--font-dm-sans)] text-[14px] font-semibold transition ${
-                      !cell.isCurrentMonth
-                        ? "text-[#55524C]"
-                        : active
-                          ? "bg-[#D6AE3C] text-[#1A1405]"
-                          : isToday
-                            ? "ring-1 ring-[#D6AE3C] text-[#ECE7DC]"
-                            : "text-[#ECE7DC] hover:bg-white/5"
-                    }`}
-                  >
-                    {cell.day}
-                    {cell.isCurrentMonth && (hasIndia || hasIntl) ? (
-                      <span className="mt-1 flex gap-0.5">
-                        {hasIndia ? (
-                          <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-[#1A1405]" : "bg-[#D6AE3C]"}`} />
-                        ) : null}
-                        {hasIntl ? (
-                          <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-[#1A1405]/70" : "bg-[#6EA8E0]"}`} />
-                        ) : null}
-                      </span>
-                    ) : (
-                      <span className="mt-1 h-1.5" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Right / mobile panel */}
+        {/* Departing trips */}
         <aside className="w-full shrink-0 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:w-[400px] lg:overflow-y-auto">
           <div className="flex flex-col gap-3.5 rounded-[20px] border border-white/8 bg-[#141417] p-[22px]">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-semibold text-[#FBF8F1] md:text-[24px]">
-                {mobileDay
-                  ? `Departing ${shortDateFmt.format(new Date(`${mobileDay}T00:00:00`))}`
-                  : `Departing in ${monthName}`}
+                {`Departing in ${monthName}`}
                 </h3>
               <p className="shrink-0 font-[family-name:var(--font-dm-sans)] text-[13px] text-[#C9C3B6]">
-                {mobileList.length} trip{mobileList.length === 1 ? "" : "s"}
+                {departingTripsInMonth.length} trip{departingTripsInMonth.length === 1 ? "" : "s"}
               </p>
             </div>
 
-            {mobileDay ? (
-              <button
-                type="button"
-                onClick={() => setMobileDay(null)}
-                className="self-start font-[family-name:var(--font-dm-sans)] text-[13px] font-bold text-[#D6AE3C] md:hidden"
-              >
-                Show all in {monthName}
-              </button>
-          ) : null}
-
-            {mobileList.length === 0 ? (
+            {departingTripsInMonth.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="font-[family-name:var(--font-dm-sans)] text-[15px] text-[#C9C3B6]">
                   No trips this month.
@@ -842,7 +743,7 @@ export default function TripCalendar({ trips = [] }) {
               </div>
             ) : (
               <div className="flex flex-col gap-3.5">
-                {mobileList.map((trip) => (
+                {departingTripsInMonth.map((trip) => (
                   <TripCard
                     key={trip.id}
                     trip={trip}
@@ -896,7 +797,7 @@ export default function TripCalendar({ trips = [] }) {
                     className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/8 px-3 py-3 text-left transition hover:border-[#D6AE3C]"
                   >
                     <span className="font-[family-name:var(--font-dm-sans)] text-[14px] font-semibold text-[#FBF8F1]">
-                      {trip.shortName || trip.title}
+                      {withSoldOutLabel(trip.shortName || trip.title, trip.soldOut)}
                     </span>
                     <span
                       className="shrink-0 font-[family-name:var(--font-dm-sans)] text-[11px] font-bold uppercase tracking-[0.12em]"
