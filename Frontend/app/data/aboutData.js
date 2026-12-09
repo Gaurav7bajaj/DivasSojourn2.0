@@ -20,6 +20,12 @@ export const socialLinks = [
     ],
   },
   {
+    id: "whatsapp-community",
+    label: "WhatsApp Community",
+    detail: "Join the community",
+    href: "https://chat.whatsapp.com/LUqs4MbzGsh5MbbneEVQFo",
+  },
+  {
     id: "facebook-page",
     label: "Facebook Page",
     detail: "divassojourn",
