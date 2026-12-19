@@ -259,6 +259,7 @@ export type UpcomingTripCard = {
   currentPrice: number;
   description: string;
   soldOut?: boolean;
+  flightsIncluded?: boolean;
   earlyBirdPrice?: number | null;
   earlyBirdSlots?: number;
   earlyBirdSlotsUsed?: number;
@@ -284,4 +285,5 @@ export type TripNavItem = {
   subtitle?: string;
   startingPrice?: number;
   badge?: string;
+  flightsIncluded?: boolean;
 };

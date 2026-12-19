@@ -17,6 +17,7 @@ import type {
 import { normalizeGalleryImages } from "./tripGallery";
 import { deriveCountryLabel } from "./tripCountry";
 import { deriveRegionLabel } from "./tripRegion";
+import { tripIncludesFlights } from "../flightsIncluded";
 
 export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -237,6 +238,7 @@ export function toUpcomingTripCard(trip: Trip): UpcomingTripCard {
     currentPrice: earlyBird.displayPrice,
     description: trip.overview,
     soldOut: trip.soldOut,
+    flightsIncluded: tripIncludesFlights(trip.inclusions),
     earlyBirdPrice: earlyBird.earlyBirdPrice,
     earlyBirdSlots: earlyBird.totalSlots,
     earlyBirdSlotsUsed: earlyBird.usedSlots,
@@ -259,6 +261,7 @@ export function toTripNavItem(trip: Trip): TripNavItem {
     price: trip.price,
     description: trip.overview,
     featured: trip.status === "upcoming",
+    flightsIncluded: tripIncludesFlights(trip.inclusions),
   };
 
   if (trip.destination === "International") {

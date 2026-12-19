@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/earlyBird";
 import UpcomingTripCard from "../upcoming/UpcomingTripCard";
 import { formatDepartureRange } from "./tripDetailUtils";
+import { tripIncludesFlights } from "@/app/lib/flightsIncluded";
 
 export default function SimilarTrips({ trips = [], basePath = "/india-trips", currentTrip }) {
   const scrollerRef = useRef(null);
@@ -45,6 +46,7 @@ export default function SimilarTrips({ trips = [], basePath = "/india-trips", cu
         earlyBirdOfferLine: formatEarlyBirdOfferLine(earlyBird),
         earlyBirdRemainingLine: formatEarlyBirdRemainingLine(earlyBird),
         soldOut: trip.soldOut,
+        flightsIncluded: tripIncludesFlights(trip.inclusions),
         datesLabel: formatDepartureRange(trip.startDate, trip.endDate, trip.dates),
       };
     });

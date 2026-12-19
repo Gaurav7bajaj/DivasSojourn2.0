@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { inrToUsd } from "../../utils/formatPrice";
+import FlightsIncludedBadge from "../shared/FlightsIncludedBadge";
 
 const inrFmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const usdFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -138,6 +139,10 @@ export default function FeaturedJourneysCarousel({
                 <span className="absolute left-4 top-4 rounded-full border border-[rgba(214,174,60,0.5)] bg-[rgba(8,8,10,0.72)] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[11px] font-bold uppercase tracking-[0.14em] text-[#D6AE3C]">
                   {trip.badge}
                 </span>
+
+                {trip.flightsIncluded ? (
+                  <FlightsIncludedBadge className="absolute right-4 top-12" />
+                ) : null}
 
                 <div className="absolute inset-x-0 bottom-0 p-[22px]">
                   <h3 className="font-[family-name:var(--font-playfair)] text-[26px] font-semibold leading-tight text-[#FBF8F1]">

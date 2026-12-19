@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, MapPin } from "lucide-react";
 import { formatDualPrice, inrToUsd } from "../../utils/formatPrice";
+import FlightsIncludedBadge from "../shared/FlightsIncludedBadge";
 
 const inrFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const usdFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -73,6 +74,9 @@ export default function UpcomingTripCard({
           <span className="absolute left-3 top-3 rounded-full bg-[#D4AF37] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#1A1A1A]">
             {trip.destination}
           </span>
+          {trip.flightsIncluded ? (
+            <FlightsIncludedBadge className="absolute bottom-2 right-2 max-w-[calc(100%-0.75rem)]" />
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col p-4">
@@ -179,6 +183,12 @@ function DarkCard({ trip, href, priority, badgeLabel }) {
             <span className="absolute right-3 top-3 rounded-full bg-[#D6AE3C] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[12px] font-bold text-[#1A1405]">
               Save ₹{inrFormatter.format(savings)}
             </span>
+          ) : null}
+
+          {trip.flightsIncluded ? (
+            <FlightsIncludedBadge
+              className="absolute right-3 top-12"
+            />
           ) : null}
 
           <p className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-bold text-white">

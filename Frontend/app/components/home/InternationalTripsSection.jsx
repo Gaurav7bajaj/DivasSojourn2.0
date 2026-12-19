@@ -9,6 +9,7 @@ export default async function InternationalTripsSection() {
     price: trip.startingPrice || trip.price,
     href: `/international-trips/${trip.slug}`,
     badge: "International",
+    flightsIncluded: Boolean(trip.flightsIncluded),
   }));
 
   return (

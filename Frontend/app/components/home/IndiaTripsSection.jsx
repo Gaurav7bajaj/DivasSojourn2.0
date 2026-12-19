@@ -9,6 +9,7 @@ export default async function IndiaTripsSection() {
     price: trip.price,
     href: `/india-trips/${trip.slug}`,
     badge: "India",
+    flightsIncluded: Boolean(trip.flightsIncluded),
   }));
 
   return (

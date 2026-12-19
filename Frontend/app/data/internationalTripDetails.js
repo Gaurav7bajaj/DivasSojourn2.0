@@ -674,8 +674,8 @@ const additionalTrips = [
     duration: "08 Nights / 09 Days",
     nights: 8,
     days: 9,
-    pickupLocation: "Narita Airport, Tokyo",
-    dropLocation: "Haneda Airport, Tokyo",
+    pickupLocation: "Chhatrapati Shivaji Maharaj International Airport, Mumbai",
+    dropLocation: "Chhatrapati Shivaji Maharaj International Airport, Mumbai",
     price: 385500,
     earlyBirdPrice: null,
     route: "Tokyo - Hakone - Kyoto - Osaka - Tokyo",
@@ -730,7 +730,10 @@ export const allInternationalTripDetails = additionalTrips
       ...trip,
       galleryImages: defaultGallery,
       itinerary: buildSummaryItinerary(trip),
-      inclusions: standardInclusions,
+      inclusions:
+        trip.slug === "japan-christmas-new-year"
+          ? ["International flights.", ...standardInclusions]
+          : standardInclusions,
       exclusions: commonInternationalExclusions,
       paymentConditions: trip.paymentConditions || "50% at time of booking and remaining balance as per the source document.",
     }),
