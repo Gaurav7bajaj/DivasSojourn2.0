@@ -71,11 +71,15 @@ export default function UpcomingTripCard({
               className="object-cover transition duration-500 group-hover:scale-105 group-hover:brightness-110"
             />
           ) : null}
-          <span className="absolute left-3 top-3 rounded-full bg-[#D4AF37] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#1A1A1A]">
+          <span
+            className={`absolute left-3 rounded-full bg-[#D4AF37] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#1A1A1A] ${
+              trip.flightsIncluded ? "top-10" : "top-3"
+            }`}
+          >
             {trip.destination}
           </span>
           {trip.flightsIncluded ? (
-            <FlightsIncludedBadge className="absolute bottom-2 right-2 max-w-[calc(100%-0.75rem)]" />
+            <FlightsIncludedBadge className="absolute right-2 top-2 max-w-[calc(100%-0.75rem)]" />
           ) : null}
         </div>
 
@@ -175,20 +179,26 @@ function DarkCard({ trip, href, priority, badgeLabel }) {
             aria-hidden="true"
           />
 
-          <span className="absolute left-3 top-3 rounded-full border border-[rgba(214,174,60,0.5)] bg-[rgba(8,8,10,0.72)] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[11px] font-bold uppercase tracking-[0.14em] text-[#D6AE3C]">
+          <span
+            className={`absolute left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-[rgba(214,174,60,0.5)] bg-[rgba(8,8,10,0.72)] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[11px] font-bold uppercase tracking-[0.14em] text-[#D6AE3C] ${
+              trip.flightsIncluded ? "top-12" : "top-3"
+            }`}
+          >
             {badgeLabel || trip.destination}
           </span>
 
-          {savings > 0 ? (
-            <span className="absolute right-3 top-3 rounded-full bg-[#D6AE3C] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[12px] font-bold text-[#1A1405]">
-              Save ₹{inrFormatter.format(savings)}
-            </span>
+          {trip.flightsIncluded ? (
+            <FlightsIncludedBadge className="absolute right-3 top-3" />
           ) : null}
 
-          {trip.flightsIncluded ? (
-            <FlightsIncludedBadge
-              className="absolute right-3 top-12"
-            />
+          {savings > 0 ? (
+            <span
+              className={`absolute right-3 rounded-full bg-[#D6AE3C] px-3 py-1 font-[family-name:var(--font-dm-sans)] text-[12px] font-bold text-[#1A1405] ${
+                trip.flightsIncluded ? "top-12" : "top-3"
+              }`}
+            >
+              Save ₹{inrFormatter.format(savings)}
+            </span>
           ) : null}
 
           <p className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-dm-sans)] text-[13px] font-bold text-white">
