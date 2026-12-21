@@ -1,3 +1,5 @@
+import { canonicalBlogPath } from "./blogRedirects";
+
 /**
  * Public SEO paths for Divas Sojourn.
  * Trip URLs follow the China pattern: destination + women-trip.
@@ -149,7 +151,7 @@ export function canonicalizePublicPath(pathname: string): string {
   const raw = String(pathname || "") || "/";
   const trimmed = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
   const withNewPrefix = rewriteLegacyPrefix(trimmed);
-  return canonicalizeTripDetailPath(withNewPrefix);
+  return canonicalBlogPath(canonicalizeTripDetailPath(withNewPrefix));
 }
 
 /** Rewrite in-page links so blogs and CTAs point at canonical URLs. */

@@ -6,6 +6,7 @@
  */
 
 import { parseBlogEditorialJson } from "../../data/blogEditorial";
+import { isRedirectedBlogSlug } from "../blogRedirects";
 import { slugify } from "./mappers";
 import { prisma } from "./prisma";
 import type { Blog, BlogCreateInput, BlogEditorialFields, BlogUpdateInput } from "./types";
@@ -71,7 +72,7 @@ export async function getPublishedBlogs(): Promise<Blog[]> {
     where: { published: true },
     orderBy: { createdAt: "desc" },
   });
-  return rows.map(toBlog);
+  return rows.map(toBlog).filter((blog) => !isRedirectedBlogSlug(blog.slug));
 }
 
 export async function getBlogBySlug(slug: string): Promise<Blog | null> {

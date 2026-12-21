@@ -51,8 +51,8 @@ function handleOldUrls(request: NextRequest): NextResponse | null {
   const hadTrailingSlash = url.pathname.length > 1 && url.pathname.endsWith("/");
   // Legacy trip URLs and trailing slashes redirect in a single hop.
   if (canonical !== key || hadTrailingSlash) {
-    const clean = url.clone();
-    clean.pathname = canonical;
+    const clean = new URL(canonical, request.url);
+    clean.search = url.search;
     return NextResponse.redirect(clean, 308);
   }
 

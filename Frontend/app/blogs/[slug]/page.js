@@ -1,7 +1,8 @@
 import { Fraunces, Inter } from "next/font/google";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import BlogPostView from "../../components/blogs/BlogPostView";
 import { resolveBlogEditorial } from "../../data/blogEditorial";
+import { canonicalBlogSlug, isRedirectedBlogSlug } from "../../lib/blogRedirects";
 import { getBlogBySlug, getPublishedBlogs } from "../../lib/data/blogs";
 import { toPublicBlogCard } from "../../lib/data/mappers";
 
@@ -26,6 +27,9 @@ const inter = Inter({
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  if (isRedirectedBlogSlug(slug)) {
+    redirect(`/blogs/${canonicalBlogSlug(slug)}`);
+  }
   const record = await getBlogBySlug(slug);
   const blog = record?.published ? toPublicBlogCard(record) : null;
 
@@ -59,6 +63,9 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
+  if (isRedirectedBlogSlug(slug)) {
+    redirect(`/blogs/${canonicalBlogSlug(slug)}`);
+  }
   const record = await getBlogBySlug(slug);
 
   if (!record || !record.published) {
