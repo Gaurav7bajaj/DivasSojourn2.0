@@ -4,6 +4,7 @@
  */
 
 import { internationalHeroImages } from "./heroImages";
+import { INTERNATIONAL_TRIPS_PATH, tripPublicPath } from "../lib/seoUrls";
 
 export const INTERNATIONAL_HERO_INTERVAL_MS = 4000;
 
@@ -28,8 +29,8 @@ export function buildInternationalHeroSlides(featuredTrips = []) {
       objectPosition: "center 40%",
       featuredTripName: name || "International trip",
       featuredTripLink: trip?.slug
-        ? `/international-trips/${trip.slug}`
-        : "/international-trips",
+        ? tripPublicPath("International", trip.slug)
+        : INTERNATIONAL_TRIPS_PATH,
     };
   });
 }

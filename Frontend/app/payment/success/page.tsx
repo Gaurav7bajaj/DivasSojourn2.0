@@ -78,7 +78,7 @@ export default async function PaymentSuccessPage({ searchParams }: Props) {
             View my bookings
           </Link>
           <Link
-            href="/upcoming-trips"
+            href="/upcoming-women-trips"
             className="inline-flex h-[52px] items-center justify-center rounded-full border-[1.5px] border-[#D6AE3C] px-6 font-[family-name:var(--font-dm-sans)] text-sm font-semibold text-[#D6AE3C]"
           >
             Browse trips

@@ -24,8 +24,8 @@ import { getDepartures, getTripGalleryPhotos } from "./tripDetailUtils";
 export default function TripDetailPage({
   trip,
   similarTrips = [],
-  basePath = "/india-trips",
-  baseLabel = "India Trips",
+  basePath = "/india-women-trips",
+  baseLabel = "India Women Trips",
   itineraryUnlocked = false,
   hasItinerary = false,
 }) {

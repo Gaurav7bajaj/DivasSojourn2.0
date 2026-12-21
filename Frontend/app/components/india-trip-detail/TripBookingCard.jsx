@@ -36,7 +36,7 @@ export default function TripBookingCard({ trip, exploreHref }) {
   const bookHref = `/account?next=${encodeURIComponent(paymentsPath)}`;
   const listingHref =
     exploreHref ||
-    (trip.destination === "International" ? "/international-trips" : "/india-trips");
+    (trip.destination === "International" ? "/international-women-trips" : "/india-women-trips");
   const whatsappHref = `https://wa.me/919990022835?text=${encodeURIComponent(
     completed
       ? `Hi Divas Sojourn, I found the ${trip.title} page and want help choosing a similar upcoming trip.`

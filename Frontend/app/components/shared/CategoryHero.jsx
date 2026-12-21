@@ -18,7 +18,7 @@ export default function CategoryHero({
   ariaLabel = "Category trips",
   titleClassName = "md:text-[clamp(3rem,6vw,5.25rem)]",
   primaryCta = { label: "See departures", href: "#departures" },
-  secondaryCta = { label: "Personalize a trip", href: "/personalize-trip" },
+  secondaryCta = { label: "Personalize a trip", href: "/personalize-women-trip" },
   intervalMs = DEFAULT_INTERVAL_MS,
 }) {
   const slideCount = slides.length;

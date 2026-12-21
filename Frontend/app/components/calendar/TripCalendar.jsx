@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, ImageIcon, X } from "lucide-react";
 import { inrToUsd } from "../../utils/formatPrice";
+import { tripPublicPath } from "../../lib/seoUrls";
 
 const MONTH_NAMES = [
   "January",
@@ -68,9 +69,7 @@ function typeMatches(tripType, filter) {
 }
 
 function tripHref(trip) {
-  return trip.type === "India"
-    ? `/india-trips/${trip.slug}`
-    : `/international-trips/${trip.slug}`;
+  return tripPublicPath(trip.type === "India" ? "India" : "International", trip.slug);
 }
 
 function formatRoute(trip) {

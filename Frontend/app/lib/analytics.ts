@@ -42,7 +42,8 @@ export function getPagePath(): string {
 }
 
 /**
- * Trip slug when on /india-trips/<slug> or /international-trips/<slug>.
+ * Trip slug when on /india-women-trips/<slug> or /international-women-trips/<slug>.
+ * Also accepts the previous /india-trips and /international-trips paths.
  * Ignores listing roots and nested non-trip paths.
  */
 export function getTripSlugFromPath(pathname?: string): string | undefined {
@@ -50,7 +51,7 @@ export function getTripSlugFromPath(pathname?: string): string | undefined {
     pathname ??
     (typeof window !== "undefined" ? window.location.pathname : "");
   const match = path.match(
-    /^\/(india-trips|international-trips)\/([^/]+)\/?$/,
+    /^\/(india-trips|india-women-trips|international-trips|international-women-trips)\/([^/]+)\/?$/,
   );
   if (!match) return undefined;
   const slug = match[2];

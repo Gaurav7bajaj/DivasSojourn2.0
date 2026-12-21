@@ -90,7 +90,7 @@ export const internationalTrips = [
 ];
 
 export const navLinks = [
-  { label: "Upcoming Trips", href: "/upcoming-trips" },
+  { label: "Upcoming Trips", href: "/upcoming-women-trips" },
   { label: "Blogs", href: "/blogs" },
   { label: "About Us", href: "/about-us" },
   { label: "FAQs", href: "/faqs" },
@@ -100,10 +100,10 @@ export const navLinks = [
 ];
 
 export const tripMenus = [
-  { label: "International Trips", href: "/international-trips" },
-  { label: "India Trips", href: "/india-trips" },
-  { label: "Tailored Trips", href: "/tailored-trips" },
-  { label: "Personalize Trip", href: "/personalize-trip" },
+  { label: "International Trips", href: "/international-women-trips" },
+  { label: "India Trips", href: "/india-women-trips" },
+  { label: "Tailored Trips", href: "/tailored-women-trips" },
+  { label: "Personalize Trip", href: "/personalize-women-trip" },
   { label: "Calendar", href: "/calendar" },
 ];
 

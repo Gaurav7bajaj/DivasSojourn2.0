@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Blog } from "@/app/lib/data/types";
 import { isEmptyBlogHtml } from "@/app/lib/blogHtml";
 import { slugify } from "@/app/lib/slugify";
+import { tripPublicPath } from "@/app/lib/seoUrls";
 import BlogRichTextEditor from "./BlogRichTextEditor";
 
 const MAX_COVER_BYTES = 4 * 1024 * 1024;
@@ -32,7 +33,7 @@ type BlogFormProps = {
 };
 
 function publicTripPath(destination: string, slug: string) {
-  return destination === "India" ? `/india-trips/${slug}` : `/international-trips/${slug}`;
+  return tripPublicPath(destination, slug);
 }
 
 function formatTripPrice(trip: BlogFormTripOption) {

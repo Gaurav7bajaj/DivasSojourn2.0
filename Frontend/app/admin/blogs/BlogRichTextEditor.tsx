@@ -193,7 +193,7 @@ export default function BlogRichTextEditor({
             type="url"
             value={linkUrl}
             onChange={(event) => setLinkUrl(event.target.value)}
-            placeholder="https://example.com or /india-trips/…"
+            placeholder="https://example.com or /india-women-trips/…"
             className="min-w-[220px] flex-1 rounded-lg border border-black/10 px-3 py-2 text-sm outline-none focus:border-[#0F9B9B]"
             onKeyDown={(event) => {
               if (event.key === "Enter") {

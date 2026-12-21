@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDualPrice } from "../../utils/formatPrice";
+import { tripPublicPath } from "../../lib/seoUrls";
 
 export default function DestinationCard({ destination }) {
   return (
     <article className="group overflow-hidden rounded-3xl border border-l-4 border-t-4 border-[#D4AF37]/30 bg-[#1A1A1A] transition duration-300 hover:-translate-y-2 hover:border-[#D4AF37] hover:shadow-[0_14px_30px_rgba(212,175,55,0.22)]">
-      <Link href={`/international-trips/${destination.slug}`} aria-label={`Explore ${destination.name}`}>
+      <Link href={tripPublicPath("International", destination.slug)} aria-label={`Explore ${destination.name}`}>
         <div className="relative h-64 overflow-hidden bg-[#2A2A2A]">
           {destination.image ? (
             <Image

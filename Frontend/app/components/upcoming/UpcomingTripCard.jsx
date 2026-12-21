@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, MapPin } from "lucide-react";
 import { formatDualPrice, inrToUsd } from "../../utils/formatPrice";
 import FlightsIncludedBadge from "../shared/FlightsIncludedBadge";
+import { tripPublicPath } from "../../lib/seoUrls";
 
 const inrFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const usdFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -36,8 +37,7 @@ export default function UpcomingTripCard({
   variant = "light",
   badgeLabel,
 }) {
-  const href =
-    trip.destination === "India" ? `/india-trips/${trip.slug}` : `/international-trips/${trip.slug}`;
+  const href = tripPublicPath(trip.destination, trip.slug);
 
   if (variant === "dark") {
     return (

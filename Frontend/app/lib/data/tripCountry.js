@@ -2,6 +2,8 @@
  * Derive a display country/region label for international trips.
  * There is no country column in the DB yet — slug is the most reliable key.
  */
+
+import { fromSeoTripSlug } from "../seoUrls";
 const COUNTRY_BY_SLUG = {
   bali: "Bali",
   kenya: "Kenya",
@@ -26,6 +28,8 @@ const COUNTRY_BY_SLUG = {
   "sri-lanka-soul-2027": "Sri Lanka",
   "taiwan-cherry-blossom-2027": "Taiwan",
   "china-unveiled-2027": "China",
+  "china-women-trip-unveiled-2027": "China",
+  "russia-northern-lights": "Russia",
   "croatia-slovenia-2027": "Croatia & Slovenia",
   "scotland-reverie-2027": "Scotland",
 };
@@ -33,6 +37,10 @@ const COUNTRY_BY_SLUG = {
 export function deriveCountryLabel(trip) {
   const slug = String(trip?.slug || "").toLowerCase();
   if (COUNTRY_BY_SLUG[slug]) return COUNTRY_BY_SLUG[slug];
+  const legacySlug = fromSeoTripSlug(slug);
+  if (legacySlug !== slug && COUNTRY_BY_SLUG[legacySlug]) {
+    return COUNTRY_BY_SLUG[legacySlug];
+  }
 
   const shortName = String(trip?.shortName || trip?.title || "")
     .replace(/\b(getaway|escape|sojourn|trails|island|festive|cruise|retreat|wellness)\b/gi, "")

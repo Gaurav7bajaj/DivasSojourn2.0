@@ -54,7 +54,7 @@ export default function AboutCTA() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
-              href="/upcoming-trips"
+              href="/upcoming-women-trips"
               className="inline-flex h-[54px] items-center justify-center rounded-full bg-[#D6AE3C] px-7 font-[family-name:var(--font-dm-sans)] text-[15px] font-bold text-[#1A1405] transition hover:bg-[#E6BF4C]"
             >
               Explore upcoming trips →

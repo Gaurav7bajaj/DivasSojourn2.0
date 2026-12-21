@@ -1,4 +1,5 @@
 import { sanitizeBlogHtml } from "@/app/lib/blogHtml";
+import { rewritePublicLinksInHtml } from "@/app/lib/seoUrls";
 
 type BlogContentProps = {
   content: string;
@@ -7,7 +8,7 @@ type BlogContentProps = {
 
 /** Renders sanitized TipTap / legacy blog HTML on the public site. */
 export default function BlogContent({ content, className = "" }: BlogContentProps) {
-  const html = sanitizeBlogHtml(content);
+  const html = rewritePublicLinksInHtml(sanitizeBlogHtml(content));
 
   if (!html) return null;
 

@@ -19,13 +19,13 @@ export const metadata = {
     "Divas Sojourn tailored",
   ],
   alternates: {
-    canonical: "/tailored-trips",
+    canonical: "/tailored-women-trips",
   },
   openGraph: {
     title: "Tailored Trips | Divas Sojourn",
     description:
       "Pick a destination and enquire — we craft specialized tailored trips for solo women travellers.",
-    url: "https://divassojourn.com/tailored-trips",
+    url: "https://divassojourn.com/tailored-women-trips",
     type: "website",
   },
 };

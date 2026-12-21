@@ -547,7 +547,7 @@ export default function TravelSavingClient() {
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link
-              href="/upcoming-trips"
+              href="/upcoming-women-trips"
               className="inline-flex h-14 items-center justify-center rounded-full border-[1.5px] border-[rgba(245,241,232,0.7)] px-7 font-[family-name:var(--font-dm-sans)] text-[15px] font-semibold text-[#FBF8F1] transition hover:border-[#D6AE3C] hover:text-[#D6AE3C]"
             >
               Browse upcoming trips

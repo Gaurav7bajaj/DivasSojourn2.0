@@ -10,10 +10,15 @@ import { getPublishedBlogs } from "../lib/data/blogs";
 import { toPublicBlogCard } from "../lib/data/mappers";
 import { buildMonthsFromTrips } from "../lib/data/tripMappers";
 import { getTripNavItems, getUpcomingTripsByDestination } from "../lib/data/trips";
+import {
+  INTERNATIONAL_TRIPS_PATH,
+  SITE_ORIGIN,
+  tripPublicUrl,
+} from "../lib/seoUrls";
 
 export const revalidate = 3600;
 
-const pageUrl = "https://divassojourn.com/international-trips";
+const pageUrl = `${SITE_ORIGIN}${INTERNATIONAL_TRIPS_PATH}`;
 const heroImage =
   "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80";
 
@@ -30,7 +35,7 @@ export const metadata = {
     "women-only tours",
   ],
   alternates: {
-    canonical: "/international-trips",
+    canonical: INTERNATIONAL_TRIPS_PATH,
   },
   openGraph: {
     title: "International Trip Packages for Solo Female Travelers | Divas Sojourn",
@@ -109,7 +114,7 @@ export default async function InternationalTripsPage() {
           "@type": "TouristAttraction",
           name: `${destination.name || destination.shortName} International Trip`,
           description: destination.description,
-          url: `${pageUrl}/${destination.slug}`,
+          url: tripPublicUrl("International", destination.slug),
           image: destination.image,
         },
       })),

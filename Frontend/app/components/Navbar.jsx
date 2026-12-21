@@ -10,6 +10,11 @@ import {
   TRAVELER_AUTH_EVENT,
 } from "../lib/travelerAuthEvents";
 import { initialsFromTraveler } from "../lib/travelerInitials";
+import {
+  INDIA_TRIPS_PATH,
+  INTERNATIONAL_TRIPS_PATH,
+  tripPublicPath,
+} from "../lib/seoUrls";
 
 const signInPillClass =
   "inline-flex items-center justify-center gap-[7px] rounded-full border border-[#D4AF37] bg-transparent px-3 py-2 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#D4AF37] hover:text-[#0F0F0F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] sm:px-4 sm:text-[14px]";
@@ -207,7 +212,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
       >
         <div className="relative z-40 mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:gap-x-10" style={{ color: "#FFFFFF" }}>
           {tripMenus.map((item) =>
-            item.href === "/international-trips" ? (
+            item.href === INTERNATIONAL_TRIPS_PATH ? (
               <div key={item.href} className="group relative">
                 <Link
                   href={item.href}
@@ -229,7 +234,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                       {internationalTrips.map((destination) => (
                         <Link
                           key={destination.slug}
-                          href={`/international-trips/${destination.slug}`}
+                          href={tripPublicPath("International", destination.slug)}
                           className="rounded-2xl px-4 py-3 text-sm font-semibold transition hover:bg-[#F5E6D3] hover:text-[#1A1A1A]"
                         >
                           {destination.name || destination.shortName}
@@ -239,7 +244,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                   </div>
                 </div>
               </div>
-            ) : item.href === "/india-trips" ? (
+            ) : item.href === INDIA_TRIPS_PATH ? (
               <div key={item.href} className="group relative">
                 <Link
                   href={item.href}
@@ -260,7 +265,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                       {indiaTrips.map((trip) => (
                         <Link
                           key={trip.slug}
-                          href={`/india-trips/${trip.slug}`}
+                          href={tripPublicPath("India", trip.slug)}
                           className="rounded-2xl px-4 py-3 text-sm font-semibold transition hover:bg-[#F5E6D3] hover:text-[#1A1A1A]"
                         >
                           {trip.shortName}
@@ -334,7 +339,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
               ))}
 
               {tripMenus.map((link) =>
-                link.href === "/international-trips" ? (
+                link.href === INTERNATIONAL_TRIPS_PATH ? (
                   <div key={link.href} className="rounded-xl border border-white/10">
                     <button
                       type="button"
@@ -360,7 +365,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                         {internationalTrips.map((destination) => (
                           <Link
                             key={destination.slug}
-                            href={`/international-trips/${destination.slug}`}
+                            href={tripPublicPath("International", destination.slug)}
                             onClick={closeMenu}
                             className="rounded-xl px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#D4AF37]"
                           >
@@ -370,7 +375,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                       </div>
                     )}
                   </div>
-                ) : link.href === "/india-trips" ? (
+                ) : link.href === INDIA_TRIPS_PATH ? (
                   <div key={link.href} className="rounded-xl border border-white/10">
                     <button
                       type="button"
@@ -396,7 +401,7 @@ export default function Navbar({ indiaTrips = [], internationalTrips = [] }) {
                         {indiaTrips.map((trip) => (
                           <Link
                             key={trip.slug}
-                            href={`/india-trips/${trip.slug}`}
+                            href={tripPublicPath("India", trip.slug)}
                             onClick={closeMenu}
                             className="rounded-xl px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#D4AF37]"
                           >

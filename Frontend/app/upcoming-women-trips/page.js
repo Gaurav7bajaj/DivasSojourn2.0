@@ -4,10 +4,11 @@ import ShortContactForm from "../components/international/ShortContactForm";
 import GoogleReviewsWithYouTube from "../components/shared/GoogleReviewsWithYouTube";
 import { buildMonthsFromTrips } from "../lib/data/tripMappers";
 import { getUpcomingTrips } from "../lib/data/trips";
+import { SITE_ORIGIN, UPCOMING_TRIPS_PATH, tripPublicUrl } from "../lib/seoUrls";
 
 export const revalidate = 3600;
 
-const pageUrl = "https://divassojourn.com/upcoming-trips";
+const pageUrl = `${SITE_ORIGIN}${UPCOMING_TRIPS_PATH}`;
 const heroImage = "https://divassojourn.com/heroes/home/travelTogether.webp";
 
 export const metadata = {
@@ -23,7 +24,7 @@ export const metadata = {
     "women only tours",
   ],
   alternates: {
-    canonical: "/upcoming-trips",
+    canonical: UPCOMING_TRIPS_PATH,
   },
   openGraph: {
     title: "Upcoming Women Travel Packages 2026 | Divas Sojourn",
@@ -84,10 +85,7 @@ export default async function UpcomingTripsPage() {
           name: trip.title,
           description: trip.description,
           image: trip.image,
-          url:
-            trip.destination === "India"
-              ? `https://divassojourn.com/india-trips/${trip.slug}`
-              : `https://divassojourn.com/international-trips/${trip.slug}`,
+          url: tripPublicUrl(trip.destination, trip.slug),
           offers: {
             "@type": "Offer",
             price: String(trip.currentPrice),

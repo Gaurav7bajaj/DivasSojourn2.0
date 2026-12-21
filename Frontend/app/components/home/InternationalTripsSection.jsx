@@ -1,4 +1,5 @@
 import { getTripNavItems } from "../../lib/data/trips";
+import { INTERNATIONAL_TRIPS_PATH, tripPublicPath } from "../../lib/seoUrls";
 import FeaturedJourneysCarousel from "./FeaturedJourneysCarousel";
 
 export default async function InternationalTripsSection() {
@@ -7,7 +8,7 @@ export default async function InternationalTripsSection() {
     name: trip.name || trip.shortName || trip.title,
     image: trip.image,
     price: trip.startingPrice || trip.price,
-    href: `/international-trips/${trip.slug}`,
+    href: tripPublicPath("International", trip.slug),
     badge: "International",
     flightsIncluded: Boolean(trip.flightsIncluded),
   }));
@@ -19,7 +20,7 @@ export default async function InternationalTripsSection() {
       title="Where will you go"
       titleEm="abroad?"
       blurb="Handpicked global getaways with comfortable stays, trusted support and community-first travel."
-      viewAllHref="/international-trips"
+      viewAllHref={INTERNATIONAL_TRIPS_PATH}
       viewAllLabel="View all international trips →"
       trips={trips}
     />

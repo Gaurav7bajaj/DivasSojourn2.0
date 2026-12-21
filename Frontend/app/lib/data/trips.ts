@@ -5,6 +5,7 @@
 
 import { Prisma } from "@prisma/client";
 import { slugify } from "../slugify";
+import { fromSeoTripSlug, toSeoTripSlug } from "../seoUrls";
 import { prisma, withDbRetry } from "./prisma";
 import {
   isWithinPublicListingWindow,
@@ -72,6 +73,35 @@ export async function getUpcomingTripsByDestination(
 export async function getTripBySlug(slug: string): Promise<Trip | null> {
   const row = await prisma.trip.findUnique({ where: { slug } });
   return row ? toTrip(row) : null;
+}
+
+/** Resolve a trip from either the stored slug or the public women-trip SEO slug. */
+export async function getTripByPublicSlug(slug: string): Promise<Trip | null> {
+  const requested = String(slug || "").trim();
+  if (!requested) return null;
+
+  const direct = await getTripBySlug(requested);
+  if (direct) return direct;
+
+  const legacy = fromSeoTripSlug(requested);
+  if (legacy && legacy !== requested) {
+    const fromLegacy = await getTripBySlug(legacy);
+    if (fromLegacy) return fromLegacy;
+  }
+
+  const seo = toSeoTripSlug(requested);
+  if (seo && seo !== requested) {
+    const fromSeo = await getTripBySlug(seo);
+    if (fromSeo) return fromSeo;
+  }
+
+  if (requested.endsWith("-women-trip")) {
+    const asTrip = `${requested.slice(0, -"-women-trip".length)}-trip`;
+    const tripNamed = await getTripBySlug(asTrip);
+    if (tripNamed) return tripNamed;
+  }
+
+  return null;
 }
 
 export async function getTripById(id: string): Promise<Trip | null> {

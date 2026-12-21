@@ -21,7 +21,7 @@ const slideCopy = [
     highlight: "women",
     titleAfter: "travellers",
     text: "Curated journeys for women seeking comfort, connection and memorable adventures across India and the world.",
-    primaryCta: { label: "Explore trips", href: "/upcoming-trips" },
+    primaryCta: { label: "Explore trips", href: "/upcoming-women-trips" },
     secondaryCta: { label: "View calendar", href: "/calendar" },
   },
   {
@@ -30,7 +30,7 @@ const slideCopy = [
     highlight: "stories",
     titleAfter: "",
     text: "Travel with a trusted community — shared laughs, safe stays, and itineraries built around how women actually want to explore.",
-    primaryCta: { label: "Explore trips", href: "/upcoming-trips" },
+    primaryCta: { label: "Explore trips", href: "/upcoming-women-trips" },
     secondaryCta: { label: "View gallery", href: "/gallery" },
   },
   {
@@ -39,7 +39,7 @@ const slideCopy = [
     highlight: "find your place",
     titleAfter: "",
     text: "Small groups, thoughtful pacing, and friendships that often outlast the trip itself.",
-    primaryCta: { label: "Upcoming trips", href: "/upcoming-trips" },
+    primaryCta: { label: "Upcoming trips", href: "/upcoming-women-trips" },
     secondaryCta: { label: "About us", href: "/about-us" },
   },
   {
@@ -49,7 +49,7 @@ const slideCopy = [
     titleAfter: "",
     text: "From scenic getaways to cultural deep-dives — every departure is planned end-to-end by our in-house team.",
     primaryCta: { label: "View calendar", href: "/calendar" },
-    secondaryCta: { label: "International trips", href: "/international-trips" },
+    secondaryCta: { label: "International trips", href: "/international-women-trips" },
   },
   {
     eyebrow: "SOLO, NEVER ALONE",
@@ -57,8 +57,8 @@ const slideCopy = [
     highlight: "together",
     titleAfter: "",
     text: "Whether it is your first group trip or your tenth, you will always have company that feels like home on the road.",
-    primaryCta: { label: "India trips", href: "/india-trips" },
-    secondaryCta: { label: "Personalize a trip", href: "/personalize-trip" },
+    primaryCta: { label: "India trips", href: "/india-women-trips" },
+    secondaryCta: { label: "Personalize a trip", href: "/personalize-women-trip" },
   },
 ];
 

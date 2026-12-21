@@ -12,7 +12,7 @@ import UpcomingTripCard from "../upcoming/UpcomingTripCard";
 import { formatDepartureRange } from "./tripDetailUtils";
 import { tripIncludesFlights } from "@/app/lib/flightsIncluded";
 
-export default function SimilarTrips({ trips = [], basePath = "/india-trips", currentTrip }) {
+export default function SimilarTrips({ trips = [], basePath = "/india-women-trips", currentTrip }) {
   const scrollerRef = useRef(null);
 
   const cards = useMemo(() => {

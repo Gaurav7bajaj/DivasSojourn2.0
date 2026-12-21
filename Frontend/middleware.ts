@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import redirects from "./redirects.json";
 import gone from "./gone.json";
+import { canonicalizePublicPath, UPCOMING_TRIPS_PATH } from "./app/lib/seoUrls";
 
 /* ------------------------------------------------------------------ */
 /* Old WordPress URL redirects (SEO migration, Nov 2026)               */
@@ -22,7 +23,7 @@ function handleOldUrls(request: NextRequest): NextResponse | null {
 
   // Old WordPress links like /?post_type=tour&p=11761
   if (url.pathname === "/" && url.searchParams.get("post_type") === "tour") {
-    return NextResponse.redirect(new URL("/upcoming-trips", request.url), 308);
+    return NextResponse.redirect(new URL(UPCOMING_TRIPS_PATH, request.url), 308);
   }
 
   let decoded = url.pathname;
@@ -36,18 +37,22 @@ function handleOldUrls(request: NextRequest): NextResponse | null {
   const target = OLD_URL_REDIRECTS[key];
   if (target) {
     // One permanent redirect, straight to the final page (no chains).
-    return NextResponse.redirect(new URL(target, request.url), 308);
+    return NextResponse.redirect(
+      new URL(canonicalizePublicPath(target), request.url),
+      308,
+    );
   }
 
   if (GONE_PATHS.has(key)) {
     return new NextResponse("This page no longer exists.", { status: 410 });
   }
 
-  // Strip trailing slashes ourselves (next.config has skipTrailingSlashRedirect: true),
-  // so old URLs like /tour/goa/ redirect in a single hop.
-  if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+  const canonical = canonicalizePublicPath(key);
+  const hadTrailingSlash = url.pathname.length > 1 && url.pathname.endsWith("/");
+  // Legacy trip URLs and trailing slashes redirect in a single hop.
+  if (canonical !== key || hadTrailingSlash) {
     const clean = url.clone();
-    clean.pathname = url.pathname.replace(/\/+$/, "");
+    clean.pathname = canonical;
     return NextResponse.redirect(clean, 308);
   }
 

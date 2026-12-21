@@ -5,6 +5,7 @@
  */
 
 import { indiaHeroImages } from "./heroImages";
+import { INDIA_TRIPS_PATH, tripPublicPath } from "../lib/seoUrls";
 
 export const INDIA_HERO_INTERVAL_MS = 4000;
 
@@ -34,7 +35,7 @@ export function buildIndiaHeroSlides(featuredTrips = []) {
       objectPosition: SLIDE_OBJECT_POSITION[index] || "center 40%",
       // TODO: Confirm featured trip names/links if you want fixed pairings per slide.
       featuredTripName: name || "India trip",
-      featuredTripLink: trip?.slug ? `/india-trips/${trip.slug}` : "/india-trips",
+      featuredTripLink: trip?.slug ? tripPublicPath("India", trip.slug) : INDIA_TRIPS_PATH,
     };
   });
 }

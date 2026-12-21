@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PersonalizedTripForm from "../components/personalize-trip/PersonalizedTripForm";
 
-const pageUrl = "https://divassojourn.com/personalize-trip";
+const pageUrl = "https://divassojourn.com/personalize-women-trip";
 const heroImage =
   "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1800&q=85";
 
@@ -18,7 +18,7 @@ export const metadata = {
     "Divas Sojourn custom travel",
   ],
   alternates: {
-    canonical: "/personalize-trip",
+    canonical: "/personalize-women-trip",
   },
   openGraph: {
     title: "Personalize Your Trip | Divas Sojourn",

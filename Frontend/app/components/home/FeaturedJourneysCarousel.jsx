@@ -20,7 +20,7 @@ export default function FeaturedJourneysCarousel({
   title = "Where will you go",
   titleEm = "next?",
   blurb = "",
-  viewAllHref = "/upcoming-trips",
+  viewAllHref = "/upcoming-women-trips",
   viewAllLabel = "View all trips →",
   trips = [],
 }) {

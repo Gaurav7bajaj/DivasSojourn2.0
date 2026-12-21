@@ -1,53 +1,61 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import TripDetailPage from "../../components/india-trip-detail/TripDetailPage";
-import { getPublishedTrips, getTripBySlug } from "../../lib/data/trips";
+import { getPublishedTrips, getTripByPublicSlug } from "../../lib/data/trips";
 import {
   isItineraryUnlocked,
   redactTripItinerary,
 } from "../../lib/itineraryUnlock";
 import { isWithinPublicListingWindow } from "../../lib/data/tripMappers";
 import { formatDualPrice } from "../../utils/formatPrice";
+import {
+  INTERNATIONAL_TRIPS_PATH,
+  SITE_ORIGIN,
+  toSeoTripSlug,
+  tripPublicPath,
+} from "../../lib/seoUrls";
 
 // Cookie-based login unlocks itinerary — must not be statically cached.
 export const dynamic = "force-dynamic";
 
-const pageBaseUrl = "https://divassojourn.com/india-trips";
+const pageBaseUrl = `${SITE_ORIGIN}${INTERNATIONAL_TRIPS_PATH}`;
 
 export async function generateMetadata({ params }) {
-  const { "trip-slug": tripSlug } = await params;
-  const trip = await getTripBySlug(tripSlug);
+  const { slug } = await params;
+  const trip = await getTripByPublicSlug(slug);
 
-  if (!trip || !trip.published || trip.destination !== "India") {
+  if (!trip || !trip.published || trip.destination !== "International") {
     return {
-      title: "India Trip Not Found | Divas Sojourn",
+      title: "International Trip Not Found | Divas Sojourn",
     };
   }
 
+  const publicPath = tripPublicPath(trip.destination, trip.slug);
+
   return {
-    title: `${trip.title} | India Trips | Divas Sojourn`,
+    title: `${trip.title} | International Women Trips | Divas Sojourn`,
     description: `${trip.title} by Divas Sojourn. ${trip.dates}, ${trip.duration}. Starting from ${formatDualPrice(trip.price)} per person.`,
     keywords: [
       trip.title,
       trip.shortName,
-      "India trips for women",
-      "women only group tour",
+      "international trips for women",
+      "women only international group tour",
       "Divas Sojourn",
       ...trip.highlights.slice(0, 8),
     ],
     alternates: {
-      canonical: `/india-trips/${trip.slug}`,
+      canonical: publicPath,
     },
     openGraph: {
       title: `${trip.title} | Divas Sojourn`,
       description: trip.overview,
-      url: `${pageBaseUrl}/${trip.slug}`,
+      url: `${SITE_ORIGIN}${publicPath}`,
       type: "website",
       images: [
         {
           url: trip.image,
           width: 1200,
           height: 630,
-          alt: `${trip.title} trip`,
+          alt: `${trip.title} international trip for female travelers`,
         },
       ],
     },
@@ -60,17 +68,22 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function IndiaTripDetailRoute({ params }) {
-  const { "trip-slug": tripSlug } = await params;
-  const trip = await getTripBySlug(tripSlug);
+export default async function InternationalDestinationPage({ params }) {
+  const { slug } = await params;
+  const trip = await getTripByPublicSlug(slug);
 
-  if (!trip || !trip.published || trip.destination !== "India") {
+  if (!trip || !trip.published || trip.destination !== "International") {
     notFound();
+  }
+
+  const seoSlug = toSeoTripSlug(trip.slug);
+  if (slug !== seoSlug) {
+    redirect(`${INTERNATIONAL_TRIPS_PATH}/${seoSlug}`);
   }
 
   const similarTrips = (await getPublishedTrips()).filter(
     (item) =>
-      item.destination === "India" &&
+      item.destination === "International" &&
       item.slug !== trip.slug &&
       isWithinPublicListingWindow(item.startDate),
   );
@@ -78,6 +91,7 @@ export default async function IndiaTripDetailRoute({ params }) {
   const unlocked = await isItineraryUnlocked();
   const hasItinerary = Array.isArray(trip.itinerary) && trip.itinerary.length > 0;
   const publicTrip = unlocked ? trip : redactTripItinerary(trip);
+  const publicUrl = `${pageBaseUrl}/${seoSlug}`;
 
   const schema = [
     {
@@ -93,14 +107,14 @@ export default async function IndiaTripDetailRoute({ params }) {
         {
           "@type": "ListItem",
           position: 2,
-          name: "India Trips",
+          name: "International Women Trips",
           item: pageBaseUrl,
         },
         {
           "@type": "ListItem",
           position: 3,
           name: trip.title,
-          item: `${pageBaseUrl}/${trip.slug}`,
+          item: publicUrl,
         },
       ],
     },
@@ -110,7 +124,7 @@ export default async function IndiaTripDetailRoute({ params }) {
       name: trip.title,
       description: trip.overview,
       image: trip.image,
-      url: `${pageBaseUrl}/${trip.slug}`,
+      url: publicUrl,
       touristType: "Women-only group travel",
       offers: {
         "@type": "Offer",
@@ -145,6 +159,8 @@ export default async function IndiaTripDetailRoute({ params }) {
       <TripDetailPage
         trip={publicTrip}
         similarTrips={similarTrips}
+        basePath={INTERNATIONAL_TRIPS_PATH}
+        baseLabel="International Women Trips"
         itineraryUnlocked={unlocked}
         hasItinerary={hasItinerary}
       />

@@ -198,7 +198,7 @@ export const blogEditorialBySlug: Record<string, BlogEditorial> = {
       duration: "5 Nights / 6 Days",
       price: "From ₹1,13,000",
       seatsLeft: "3 early-bird slots (confirm before booking)",
-      bookUrl: "/international-trips/sri-lanka-soul-2027",
+      bookUrl: "/international-women-trips/sri-lanka-women-trip-soul-2027",
       bookLabel: "Book January 2027",
       badgeLine: "January 2027",
     },

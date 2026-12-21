@@ -1,4 +1,5 @@
 import { getTripNavItems } from "../../lib/data/trips";
+import { INDIA_TRIPS_PATH, tripPublicPath } from "../../lib/seoUrls";
 import FeaturedJourneysCarousel from "./FeaturedJourneysCarousel";
 
 export default async function IndiaTripsSection() {
@@ -7,7 +8,7 @@ export default async function IndiaTripsSection() {
     name: trip.shortName || trip.name || trip.title,
     image: trip.image,
     price: trip.price,
-    href: `/india-trips/${trip.slug}`,
+    href: tripPublicPath("India", trip.slug),
     badge: "India",
     flightsIncluded: Boolean(trip.flightsIncluded),
   }));
@@ -19,7 +20,7 @@ export default async function IndiaTripsSection() {
       title="Where will you go"
       titleEm="next?"
       blurb="A journey through time, colour and culture — from mountain valleys to coastal retreats."
-      viewAllHref="/india-trips"
+      viewAllHref={INDIA_TRIPS_PATH}
       viewAllLabel="View all India trips →"
       trips={trips}
     />

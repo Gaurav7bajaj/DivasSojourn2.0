@@ -11,10 +11,11 @@ import { getPublishedBlogs } from "../lib/data/blogs";
 import { toPublicBlogCard } from "../lib/data/mappers";
 import { buildMonthsFromTrips } from "../lib/data/tripMappers";
 import { getTripNavItems, getUpcomingTripsByDestination } from "../lib/data/trips";
+import { INDIA_TRIPS_PATH, SITE_ORIGIN, tripPublicUrl } from "../lib/seoUrls";
 
 export const revalidate = 3600;
 
-const pageUrl = "https://divassojourn.com/india-trips";
+const pageUrl = `${SITE_ORIGIN}${INDIA_TRIPS_PATH}`;
 const heroImage =
   "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1200&q=80";
 
@@ -35,7 +36,7 @@ export const metadata = {
     "women travel groups",
   ],
   alternates: {
-    canonical: "/india-trips",
+    canonical: INDIA_TRIPS_PATH,
   },
   openGraph: {
     title: "India Trip Packages for Solo Female Travelers | Divas Sojourn",
@@ -113,7 +114,7 @@ export default async function IndiaTripsPage() {
           "@type": "TouristAttraction",
           name: `${trip.shortName} India Trip`,
           description: trip.description,
-          url: `${pageUrl}/${trip.slug}`,
+          url: tripPublicUrl("India", trip.slug),
           image: trip.image,
         },
       })),
